@@ -7,6 +7,10 @@ local/network folders — rclone engine, scheduled incremental/full
 backups, simple web dashboard. **Originals untouched, no deletes by
 default.**
 
+## ⭐ Agent Actions (planned)
+
+Coming to KirraBackup, following KirraWatch: a visible **Agent Actions** log in the portal menu reporting every backup job in plain English with expandable technical detail. Agents will auto-create Cases and auto-close them only after the backup is verified; failures will sit in **Action Needed** for you, with a weekly report summary. *Planned, not yet built.*
+
 ## Screenshot
 
 ![KirraBackup dashboard (demo data)](docs/screenshot-dashboard.svg)
