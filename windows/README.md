@@ -13,7 +13,7 @@ as its backup agent. LAN-only, no subscription.**
 Your existing rclone does the heavy lifting; KirraBackup wraps it in a
 service, schedule and dashboard so you never hand-write commands:
 
-1. **Windows service** (`KirraBackup`, auto-start, restart on failure)
+1. **Windows background service** (SYSTEM task at startup, silent, no console window, restart on failure)
    runs the scheduler even when nobody is logged in — scheduled jobs
    just happen.
 2. **Dashboard** is served by that service on this PC only:
@@ -53,11 +53,11 @@ wizard, VSS locked files, DPAPI credential store and dashboard login
 Unzip the BuildKit, open `windows-installer\`, double-click
 **Build-All.cmd** (normal window, not admin). Winget auto-installs
 Python 3.12, Inno Setup 6, .NET SDK 8 and WiX 5.0.2 (pinned) if
-missing, then builds `KirraBackup-Setup-0.1.1.exe` +
-`KirraBackup-0.1.1.msi` in `dist\` with `SHA256SUMS.txt`.
+missing, then builds `KirraBackup-Setup-0.1.2.exe` +
+`KirraBackup-0.1.2.msi` in `dist\` with `SHA256SUMS.txt`.
 Optional: drop `rclone.exe` beside the kit to bundle it.
 
-Install (admin) → service installs and starts → dashboard opens.
+Install (admin) → old version stopped/removed, silent background service installs and starts → dashboard opens in browser. Closing the browser never stops backups.
 Add a job, Dry-run first, then Run now.
 
 ## Run from source

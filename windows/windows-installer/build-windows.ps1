@@ -33,14 +33,14 @@ if (-not (Get-Command wix -ErrorAction SilentlyContinue)) {
   dotnet tool install --global wix --version 5.0.2 }
 python -m pip install --upgrade pyinstaller
 # Bundle app + engine + dashboard into one exe (service + dashboard + tray scripts beside it)
-python -m PyInstaller --onefile --name KirraBackup --distpath $dist --workpath "$dist\build" `
+python -m PyInstaller --onefile --noconsole --windowed --name KirraBackup --distpath $dist --workpath "$dist\build" `
   --paths "$root\app" "$root\app\kirrabackup_service.py"
 Copy-Item "$root\app\KirraBackupTray.ps1","$root\app\install-service.ps1" $dist -Force
 # Optional: bundle rclone if present beside the kit (rclone.exe), else app uses built-in engine
 if (Test-Path "$root\rclone.exe") { Copy-Item "$root\rclone.exe" $dist -Force }
 & $iscc "$PSScriptRoot\KirraBackup.iss"
 if ($LASTEXITCODE -ne 0) { throw "Inno Setup compile failed (exit $LASTEXITCODE)" }
-wix build "$PSScriptRoot\KirraBackup.wxs" -o "$dist\KirraBackup-0.1.1.msi"
+wix build "$PSScriptRoot\KirraBackup.wxs" -o "$dist\KirraBackup-0.1.2.msi"
 if ($LASTEXITCODE -ne 0) { throw "WiX MSI build failed (exit $LASTEXITCODE)" }
 Get-ChildItem $dist -File | Where-Object Name -match '\.(exe|msi)$' |
   ForEach-Object { "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash)  $($_.Name)" } |

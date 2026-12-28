@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.2 — 28 Dec 2026
+- Silent background service, no console window: exe built windowed
+  (`--noconsole`), background task runs as SYSTEM at startup hidden,
+  dashboard shortcut only opens the browser (closing it never stops
+  backups), tray autostarts hidden at logon.
+- Upgrade removes old client: installer stops old console copy /
+  sc.exe service / task before installing; config/jobs in
+  %ProgramData%\KirraBackup kept. Uninstall removes task + tray.
+
 ## 0.1.1 — 28 Dec 2026
 - 📁 Browse picker everywhere: source/destination folder or file picker in dashboard (drives, network shares, up/new-folder), rclone remotes still typed.
 

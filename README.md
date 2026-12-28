@@ -14,7 +14,7 @@ Coming to KirraBackup, following KirraWatch: a visible **Agent Actions** log in 
 ## 🪟 KirraBackup for Windows (sample)
 
 Standalone Windows app — **no VM, LXC or KirraNAS needed**: a Windows
-service runs the schedule (even logged out) and serves the dashboard
+silent background service (no console window) runs the schedule (even logged out) and serves the dashboard
 with progress bars on `http://127.0.0.1:8766/`; **rclone is the
 engine** (your existing remotes), built-in safe copy for local
 folders. Optionally connects to KirraNAS as its backup agent.

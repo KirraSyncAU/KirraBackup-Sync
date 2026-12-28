@@ -9,7 +9,7 @@ English. It runs by itself as a Windows service — no VM, no LXC,
 no KirraNAS needed.
 
 ## First run
-1. Install `KirraBackup-Setup-0.1.1.exe` (or the MSI) as admin.
+1. Install `KirraBackup-Setup-0.1.2.exe` (or the MSI) as admin.
    The service installs, starts, and the dashboard opens at
    `http://127.0.0.1:8766/` (this PC only).
 2. **Add job:** name, source folder, destination (NAS share like

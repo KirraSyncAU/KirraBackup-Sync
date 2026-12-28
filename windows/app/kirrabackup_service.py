@@ -5,7 +5,7 @@ runs the scheduler; the dashboard is served on 127.0.0.1:8766 only and
 the tray/GUI just opens it. Standalone by default; KirraNAS agent mode
 additionally sends a sample heartbeat to the KirraNAS portal.
 """
-import argparse, json, os, string, threading, time, urllib.request, uuid, webbrowser
+import argparse, json, os, socket, string, subprocess, threading, time, urllib.request, uuid, webbrowser
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -153,9 +153,29 @@ def main():
         for job in store.config.get("jobs", []):
             if is_due(job, job_state(job["id"])) or args.dry_run: execute(job, args.dry_run)
         return
+    if args.open:
+        # Dashboard shortcut only: the background service serves the page.
+        # Never leave a console/server copy running from a shortcut click.
+        url = f"http://127.0.0.1:{args.port}/"
+        try:
+            with socket.create_connection(("127.0.0.1", args.port), timeout=1): pass
+        except OSError:
+            # Service not up (e.g. portable run): start it detached, hidden.
+            kw = {}
+            if os.name == "nt":
+                kw["creationflags"] = subprocess.CREATE_NO_WINDOW | subprocess.DETACHED_PROCESS
+            subprocess.Popen([sys.executable, "--service", "--port", str(args.port)]
+                             if getattr(sys, "frozen", False) else
+                             [sys.executable, os.path.abspath(__file__), "--service", "--port", str(args.port)],
+                             stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                             stderr=subprocess.DEVNULL, close_fds=True, **kw)
+            for _ in range(30):
+                try:
+                    with socket.create_connection(("127.0.0.1", args.port), timeout=1): break
+                except OSError: time.sleep(0.5)
+        webbrowser.open(url); return
     threading.Thread(target=scheduler, daemon=True).start()
-    if args.open: threading.Timer(1, lambda: webbrowser.open(f"http://127.0.0.1:{args.port}/")).start()
-    print(f"KirraBackup {VERSION} dashboard http://127.0.0.1:{args.port}/  mode={store.config['mode']}")
+    # No print(): the exe is built windowed (--noconsole); logs go to Agent Actions.
     ThreadingHTTPServer(("127.0.0.1", args.port), Handler).serve_forever()
 
 if __name__ == "__main__":
