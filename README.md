@@ -11,6 +11,18 @@ default.**
 
 Coming to KirraBackup, following KirraWatch: a visible **Agent Actions** log in the portal menu reporting every backup job in plain English with expandable technical detail. Agents will auto-create Cases and auto-close them only after the backup is verified; failures will sit in **Action Needed** for you, with a weekly report summary. *Planned, not yet built.*
 
+## 🪟 KirraBackup for Windows (sample)
+
+Standalone Windows app — **no VM, LXC or KirraNAS needed**: a Windows
+service runs the schedule (even logged out) and serves the dashboard
+with progress bars on `http://127.0.0.1:8766/`; **rclone is the
+engine** (your existing remotes), built-in safe copy for local
+folders. Optionally connects to KirraNAS as its backup agent.
+Themes (Purple/White/Kirra/Midnight/Ocean), plain-English Agent
+Actions, EXE + MSI build kit.
+
+▶ [Try the live demo](https://kirrasyncau.github.io/kirrabackup/demo/) (real dashboard layout, sample data) · Code + build kit: [windows/](windows/)
+
 ## Screenshot
 
 ![KirraBackup dashboard (demo data)](docs/screenshot-dashboard.svg)

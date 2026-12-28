@@ -1,0 +1,21 @@
+# Changelog
+
+## Unreleased — 28 Dec 2026
+- Build kit fix: resolve Inno Setup `ISCC.exe` by full path
+  (Program Files (x86) / Program Files / LocalAppData) — Inno does
+  not add itself to PATH, so bare `iscc` failed on Rasel's desktop.
+  Same fix as KirraNAS Agent / KirraWatch kits; compile failures now
+  throw instead of continuing.
+
+## 0.1.0 — 28 Dec 2026 (sample)
+- KirraBackup for Windows: Windows service scheduler + localhost
+  dashboard with progress bars and Agent Actions, no VM/LXC/KirraNAS
+  needed standalone; optional KirraNAS agent mode (sample heartbeat).
+- rclone engine (copy/sync with mirror confirmation) + built-in safe
+  local copy fallback; incremental never deletes; dry-run preview.
+- Schedules hourly/daily/weekly/interval/manual, Run now, Pause.
+- Themes Purple/White/Kirra/Midnight/Ocean; tray icon.
+- EXE (Inno) + MSI (WiX 5.0.2) build kit; demo = real dashboard layout
+  with sample data; end-user guide + tech SOP + screenshot.
+- Tests 3/3: dry-run copies nothing, incremental no-delete + skip
+  unchanged, mirror guard + schedule maths.

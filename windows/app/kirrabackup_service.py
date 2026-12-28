@@ -1,0 +1,132 @@
+"""KirraBackup Windows service + local dashboard (sample).
+
+Runs with no VM/LXC/KirraNAS: a Windows service (or Scheduled Task)
+runs the scheduler; the dashboard is served on 127.0.0.1:8766 only and
+the tray/GUI just opens it. Standalone by default; KirraNAS agent mode
+additionally sends a sample heartbeat to the KirraNAS portal.
+"""
+import argparse, json, threading, time, urllib.request, uuid, webbrowser
+from datetime import datetime
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+import sys
+sys.path.insert(0, str(Path(__file__).parent))
+from engine import Store, VERSION, is_due, next_run, rclone_path, run_job
+from dashboard import HTML
+
+PORT = 8766
+store = Store()
+running = set()
+service_mode = False
+
+def job_state(jid):
+    return store.state.setdefault("jobs", {}).setdefault(jid, {"status": "idle", "progress": 0})
+
+def heartbeat():
+    cfg = store.config
+    if cfg.get("mode") != "kirranas" or not cfg.get("kirranas_url"): return
+    payload = json.dumps({"app": "kirrabackup", "version": VERSION,
+        "device": cfg.get("device_name"), "jobs": store.state.get("jobs", {})}).encode()
+    req = urllib.request.Request(cfg["kirranas_url"].rstrip("/") + "/api/agent/backup-heartbeat",
+        data=payload, headers={"Content-Type": "application/json",
+        "Authorization": "Bearer " + cfg.get("kirranas_token", "")})
+    try: urllib.request.urlopen(req, timeout=5)
+    except Exception as e:  # never block a backup on reporting
+        store.log("KirraNAS heartbeat failed (backup unaffected)", str(e), "warning")
+
+def execute(job, dry=False):
+    jid = job["id"]
+    if jid in running: return
+    running.add(jid); st = job_state(jid)
+    st.update(status="dry-run" if dry else "running", progress=0, current="Starting…")
+    store.save_state()
+    def progress(pct, msg="", detail=""):
+        st.update(progress=pct, current=msg); store.save_state()
+    try:
+        result = run_job(store, job, dry, progress)
+        st.update(status="idle", progress=100, current="Done",
+                  last_run=datetime.now().isoformat(timespec="seconds"),
+                  result=("Dry-run OK — nothing copied. " if dry else "OK. ") +
+                         json.dumps(result)[:300])
+        nxt = next_run(job); st["next_run"] = nxt.isoformat(timespec="seconds") if nxt else None
+        store.log(f"{'Dry-run' if dry else 'Backup'} finished: {job['name']}",
+                  st["result"])
+    except Exception as e:
+        st.update(status="error", result=str(e))
+        store.log(f"Backup needs attention: {job['name']}", str(e), "error")
+    finally:
+        running.discard(jid); store.save_state(); heartbeat()
+
+def scheduler():
+    while True:
+        for job in list(store.config.get("jobs", [])):
+            st = job_state(job["id"])
+            if job["id"] not in running and is_due(job, st):
+                threading.Thread(target=execute, args=(job,), daemon=True).start()
+        time.sleep(20)
+
+class Handler(BaseHTTPRequestHandler):
+    def log_message(self, *a): pass
+    def send_json(self, obj):
+        body = json.dumps(obj).encode()
+        self.send_response(200); self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body))); self.end_headers()
+        self.wfile.write(body)
+    def do_GET(self):
+        if self.path == "/api/state":
+            cfg = dict(store.config); cfg["kirranas_token"] = "***" if cfg.get("kirranas_token") else ""
+            self.send_json({"config": cfg, "state": store.state,
+                            "rclone": rclone_path(), "service": service_mode,
+                            "version": VERSION})
+        else:
+            body = HTML.encode()
+            self.send_response(200); self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(body))); self.end_headers()
+            self.wfile.write(body)
+    def do_POST(self):
+        data = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
+        if self.path == "/api/jobs":
+            job = {"id": uuid.uuid4().hex[:8], "enabled": True, "use_rclone": "auto", **data}
+            if job.get("mode") == "mirror" and not job.get("confirm_mirror"):
+                return self.send_json({"error": "Mirror needs explicit confirmation."})
+            store.config.setdefault("jobs", []).append(job); store.save_config()
+            nxt = next_run(job); job_state(job["id"])["next_run"] = \
+                nxt.isoformat(timespec="seconds") if nxt else None
+            store.log(f"Job added: {job.get('name','job')}",
+                      f"{job.get('source')} -> {job.get('destination')}")
+        elif self.path == "/api/run":
+            job = next((j for j in store.config["jobs"] if j["id"] == data.get("id")), None)
+            if job: threading.Thread(target=execute, args=(job, bool(data.get("dry"))),
+                                      daemon=True).start()
+        elif self.path == "/api/toggle":
+            for j in store.config["jobs"]:
+                if j["id"] == data.get("id"): j["enabled"] = not j.get("enabled", True)
+            store.save_config()
+        elif self.path == "/api/mode":
+            store.config["mode"] = data.get("mode", "standalone")
+            if data.get("kirranas_url"): store.config["kirranas_url"] = data["kirranas_url"]
+            store.save_config(); heartbeat()
+            store.log(f"Mode set: {store.config['mode']}")
+        self.send_json({"ok": True})
+
+def main():
+    global service_mode
+    ap = argparse.ArgumentParser(description="KirraBackup Windows (sample)")
+    ap.add_argument("--service", action="store_true", help="run scheduler+dashboard (Windows service / Scheduled Task)")
+    ap.add_argument("--open", action="store_true", help="open dashboard in browser")
+    ap.add_argument("--once", action="store_true", help="run due jobs once and exit")
+    ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--port", type=int, default=PORT)
+    args = ap.parse_args()
+    service_mode = args.service
+    if args.once:
+        for job in store.config.get("jobs", []):
+            if is_due(job, job_state(job["id"])) or args.dry_run: execute(job, args.dry_run)
+        return
+    threading.Thread(target=scheduler, daemon=True).start()
+    if args.open: threading.Timer(1, lambda: webbrowser.open(f"http://127.0.0.1:{args.port}/")).start()
+    print(f"KirraBackup {VERSION} dashboard http://127.0.0.1:{args.port}/  mode={store.config['mode']}")
+    ThreadingHTTPServer(("127.0.0.1", args.port), Handler).serve_forever()
+
+if __name__ == "__main__":
+    main()
