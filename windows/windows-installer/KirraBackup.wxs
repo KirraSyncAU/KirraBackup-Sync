@@ -2,7 +2,7 @@
 <!-- KirraBackup MSI (WiX 5.0.2). Service install via install-service.ps1
      custom action; config in %ProgramData%\KirraBackup kept on upgrade. -->
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
-  <Package Name="KirraBackup" Manufacturer="Kirra Sync AU" Version="0.1.0"
+  <Package Name="KirraBackup" Manufacturer="Kirra Sync AU" Version="0.1.1"
            UpgradeCode="7b3e1c2a-4d5f-4a9b-9e21-000000000101" Scope="perMachine">
     <MajorUpgrade DowngradeErrorMessage="A newer KirraBackup is already installed." />
     <MediaTemplate EmbedCab="yes" />

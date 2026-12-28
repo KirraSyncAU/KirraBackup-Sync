@@ -5,7 +5,7 @@ runs the scheduler; the dashboard is served on 127.0.0.1:8766 only and
 the tray/GUI just opens it. Standalone by default; KirraNAS agent mode
 additionally sends a sample heartbeat to the KirraNAS portal.
 """
-import argparse, json, threading, time, urllib.request, uuid, webbrowser
+import argparse, json, os, string, threading, time, urllib.request, uuid, webbrowser
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -65,6 +65,26 @@ def scheduler():
                 threading.Thread(target=execute, args=(job,), daemon=True).start()
         time.sleep(20)
 
+def browse(path):
+    """Folder/file picker listing (dashboard is 127.0.0.1-only)."""
+    if not path:
+        entries=[{"name":str(Path.home()),"path":str(Path.home()),"dir":True}]
+        for d in string.ascii_uppercase:
+            root=f"{d}:\\"
+            if os.path.exists(root): entries.append({"name":root,"path":root,"dir":True})
+        return {"path":"","parent":None,"entries":entries}
+    p=Path(path)
+    if p.is_file(): p=p.parent
+    if not p.is_dir(): return {"error":f"Not found or no access: {path}"}
+    entries=[]
+    try:
+        for child in sorted(p.iterdir(),key=lambda x:(not x.is_dir(),x.name.lower())):
+            try: entries.append({"name":child.name,"path":str(child),"dir":child.is_dir()})
+            except OSError: pass
+    except OSError as e: return {"error":str(e)}
+    parent=str(p.parent) if str(p.parent)!=str(p) else ""
+    return {"path":str(p),"parent":parent,"entries":entries[:500]}
+
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, *a): pass
     def send_json(self, obj):
@@ -102,6 +122,16 @@ class Handler(BaseHTTPRequestHandler):
             for j in store.config["jobs"]:
                 if j["id"] == data.get("id"): j["enabled"] = not j.get("enabled", True)
             store.save_config()
+        elif self.path == "/api/browse":
+            return self.send_json(browse(data.get("path","")))
+        elif self.path == "/api/mkdir":
+            parent=Path(data.get("parent","")); name=(data.get("name") or "").strip()
+            if not parent.is_dir() or not name or any(c in name for c in '/\\:*?"<>|'):
+                return self.send_json({"error":"Invalid folder name or parent."})
+            target=parent/name
+            try: target.mkdir(exist_ok=False)
+            except OSError as e: return self.send_json({"error":str(e)})
+            return self.send_json({"ok":True,"path":str(target)})
         elif self.path == "/api/mode":
             store.config["mode"] = data.get("mode", "standalone")
             if data.get("kirranas_url"): store.config["kirranas_url"] = data["kirranas_url"]

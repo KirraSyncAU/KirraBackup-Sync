@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1 — 28 Dec 2026
+- 📁 Browse picker everywhere: source/destination folder or file picker in dashboard (drives, network shares, up/new-folder), rclone remotes still typed.
+
+
 ## Unreleased — 28 Dec 2026
 - Build kit fix: resolve Inno Setup `ISCC.exe` by full path
   (Program Files (x86) / Program Files / LocalAppData) — Inno does

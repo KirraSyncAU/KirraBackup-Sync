@@ -40,7 +40,7 @@ Copy-Item "$root\app\KirraBackupTray.ps1","$root\app\install-service.ps1" $dist 
 if (Test-Path "$root\rclone.exe") { Copy-Item "$root\rclone.exe" $dist -Force }
 & $iscc "$PSScriptRoot\KirraBackup.iss"
 if ($LASTEXITCODE -ne 0) { throw "Inno Setup compile failed (exit $LASTEXITCODE)" }
-wix build "$PSScriptRoot\KirraBackup.wxs" -o "$dist\KirraBackup-0.1.0.msi"
+wix build "$PSScriptRoot\KirraBackup.wxs" -o "$dist\KirraBackup-0.1.1.msi"
 if ($LASTEXITCODE -ne 0) { throw "WiX MSI build failed (exit $LASTEXITCODE)" }
 Get-ChildItem $dist -File | Where-Object Name -match '\.(exe|msi)$' |
   ForEach-Object { "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash)  $($_.Name)" } |

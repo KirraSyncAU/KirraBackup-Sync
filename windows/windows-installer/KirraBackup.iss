@@ -1,6 +1,6 @@
 ; KirraBackup Setup (Inno Setup 6) — upgrade keeps %ProgramData%\KirraBackup config/state.
 #define MyAppName "KirraBackup"
-#define MyAppVersion "0.1.0"
+#define MyAppVersion "0.1.1"
 [Setup]
 AppId={{7B3E1C2A-4D5F-4A9B-9E21-KIRRABACKUP01}
 AppName={#MyAppName}
@@ -8,7 +8,7 @@ AppVersion={#MyAppVersion}
 DefaultDirName={autopf}\KirraBackup
 DisableProgramGroupPage=yes
 OutputDir=..\dist
-OutputBaseFilename=KirraBackup-Setup-0.1.0
+OutputBaseFilename=KirraBackup-Setup-0.1.1
 Compression=lzma
 SolidCompression=yes
 PrivilegesRequired=admin

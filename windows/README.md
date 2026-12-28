@@ -7,7 +7,7 @@ as its backup agent. LAN-only, no subscription.**
 
 ![KirraBackup dashboard (sample data)](docs/screenshots/01-dashboard.png)
 
-▶ [Try the live demo](https://kirrasyncau.github.io/kirrabackup/demo/) (real dashboard layout, sample data, nothing to install)
+▶ Demo (real dashboard layout, sample data): `demo/index.html`
 
 ## The idea — how it works on Windows
 Your existing rclone does the heavy lifting; KirraBackup wraps it in a
@@ -53,8 +53,8 @@ wizard, VSS locked files, DPAPI credential store and dashboard login
 Unzip the BuildKit, open `windows-installer\`, double-click
 **Build-All.cmd** (normal window, not admin). Winget auto-installs
 Python 3.12, Inno Setup 6, .NET SDK 8 and WiX 5.0.2 (pinned) if
-missing, then builds `KirraBackup-Setup-0.1.0.exe` +
-`KirraBackup-0.1.0.msi` in `dist\` with `SHA256SUMS.txt`.
+missing, then builds `KirraBackup-Setup-0.1.1.exe` +
+`KirraBackup-0.1.1.msi` in `dist\` with `SHA256SUMS.txt`.
 Optional: drop `rclone.exe` beside the kit to bundle it.
 
 Install (admin) → service installs and starts → dashboard opens.
@@ -71,3 +71,5 @@ python tests\test_engine.py
 Docs: `docs/END-USER-GUIDE.md`, `docs/TECH-SOP.md`.
 Concept, idea and project management — Rasel Mahmud. MIT © Rasel Mahmud.
 By Kirra Sync AU.
+
+**Browse picker:** 📁 Browse picker everywhere: source/destination folder or file picker in dashboard (drives, network shares, up/new-folder), rclone remotes still typed.

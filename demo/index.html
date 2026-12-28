@@ -14,13 +14,20 @@ main{padding:0 20px 90px;display:grid;gap:14px;grid-template-columns:repeat(auto
 .bar{height:12px;background:#0004;border-radius:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--accent);transition:width .4s}
 button,select,input{background:#0003;color:var(--text);border:1px solid var(--accent);border-radius:8px;padding:7px 10px;margin:2px}
 input{width:100%}label{font-size:12px;color:var(--muted)}
+.pathrow{display:flex;gap:4px}.pathrow input{flex:1}.pathrow button{white-space:nowrap}
+#picker{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:99}
+#picker .box{background:var(--card);color:var(--text);border:1px solid var(--accent);border-radius:14px;width:min(680px,94vw);max-height:86vh;overflow:auto;padding:16px}
+.entry{display:block;width:100%;text-align:left;margin:2px 0}
 .ok{color:var(--ok)}.warn{color:var(--warn)}.muted{color:var(--muted);font-size:13px}
 #dock{position:fixed;right:16px;bottom:16px;background:var(--card);border:1px solid var(--accent);
 border-radius:999px;padding:8px 14px;display:flex;gap:10px}
 </style></head><body>
-<div style="background:#7c3aed;color:#fff;padding:8px 16px;font-weight:600">🧪 DEMO — real KirraBackup dashboard layout, sample data only. Actions do nothing.</div>
-<script>const SAMPLE={"config": {"mode": "standalone", "kirranas_url": "", "jobs": [{"id": "1", "name": "Documents to NAS", "source": "C:\\Users\\Demo\\Documents", "destination": "\\\\kirranas-demo\\backup\\demo-pc", "mode": "incremental", "schedule": "daily", "time": "02:00", "enabled": true}, {"id": "2", "name": "Photos to cloud (rclone)", "source": "C:\\Users\\Demo\\Pictures", "destination": "demo-remote:photos/demo-pc", "mode": "incremental", "schedule": "weekly", "time": "03:00", "enabled": true}]}, "state": {"jobs": {"1": {"status": "running", "progress": 62, "current": "Documents/report.docx", "last_run": "2026-12-27T02:00:00", "result": "OK", "next_run": "2026-12-29T02:00:00"}, "2": {"status": "idle", "progress": 100, "current": "Done", "last_run": "2026-12-22T03:00:00", "result": "OK", "next_run": "2026-12-29T03:00:00"}}, "agent_actions": [{"time": "2026-12-28T02:04:00", "headline": "Backup finished: Documents to NAS", "detail": "128 files copied, nothing deleted", "status": "done"}, {"time": "2026-12-27T02:00:00", "headline": "Dry-run finished: Photos to cloud (rclone)", "detail": "Dry-run OK \u2014 nothing copied", "status": "done"}]}, "rclone": "rclone (sample)", "service": true, "version": "0.1.0"};
-window.fetch=async(p,b)=>({json:async()=>{if(b){alert('DEMO sample — nothing was changed');}return SAMPLE}});</script><header><div><h1>💾 KirraBackup</h1><div class="sub" id="mode">Standalone on this PC — no VM, LXC or KirraNAS needed</div></div>
+<div style="background:#7c3aed;color:#fff;padding:8px 16px;font-weight:600">🧪 DEMO — real KirraBackup dashboard layout, sample data only. Browse picker works with sample folders.</div>
+<script>const SAMPLE={"config": {"mode": "standalone", "kirranas_url": "", "jobs": [{"id": "1", "name": "Documents to NAS", "source": "C:\\Users\\Demo\\Documents", "destination": "\\\\kirranas-demo\\backup\\demo-pc", "mode": "incremental", "schedule": "daily", "time": "02:00", "enabled": true}, {"id": "2", "name": "Photos to cloud (rclone)", "source": "C:\\Users\\Demo\\Pictures", "destination": "demo-remote:photos/demo-pc", "mode": "incremental", "schedule": "weekly", "time": "03:00", "enabled": true}]}, "state": {"jobs": {"1": {"status": "running", "progress": 62, "current": "Documents/report.docx", "last_run": "2026-12-27T02:00:00", "result": "OK", "next_run": "2026-12-29T02:00:00"}, "2": {"status": "idle", "progress": 100, "current": "Done", "last_run": "2026-12-22T03:00:00", "result": "OK", "next_run": "2026-12-29T03:00:00"}}, "agent_actions": [{"time": "2026-12-28T02:04:00", "headline": "Backup finished: Documents to NAS", "detail": "128 files copied, nothing deleted", "status": "done"}]}, "rclone": "rclone (sample)", "service": true, "version": "0.1.1"};const TREE={"": {"path": "", "parent": null, "entries": [{"name": "C:\\Users\\Demo", "path": "C:\\Users\\Demo", "dir": true}, {"name": "C:\\", "path": "C:\\", "dir": true}, {"name": "\\\\kirranas-demo\\backup", "path": "\\\\kirranas-demo\\backup", "dir": true}]}, "C:\\Users\\Demo": {"path": "C:\\Users\\Demo", "parent": "", "entries": [{"name": "Documents", "path": "C:\\Users\\Demo\\Documents", "dir": true}, {"name": "Pictures", "path": "C:\\Users\\Demo\\Pictures", "dir": true}, {"name": "report.docx", "path": "C:\\Users\\Demo\\report.docx", "dir": false}]}};
+window.fetch=async(p,b)=>({json:async()=>{let d=b?JSON.parse(b.body):{};
+ if(p==='/api/browse')return TREE[d.path]||{path:d.path,parent:'',entries:[]};
+ if(p==='/api/mkdir')return{ok:true,path:d.parent+'\\'+d.name};
+ if(b)alert('DEMO sample — nothing was changed');return SAMPLE}});</script><header><div><h1>💾 KirraBackup</h1><div class="sub" id="mode">Standalone on this PC — no VM, LXC or KirraNAS needed</div></div>
 <span style="flex:1"></span><label>Theme <select id="theme">
 <option value="purple">🟣 Purple</option><option value="white">⚪ White</option>
 <option value="kirra">◻ Kirra</option><option value="midnight">🌙 Midnight</option>
@@ -29,8 +36,9 @@ window.fetch=async(p,b)=>({json:async()=>{if(b){alert('DEMO sample — nothing w
 <section class="card"><h2>Backup jobs</h2><div id="jobs">Loading…</div></section>
 <section class="card"><h2>Add job</h2>
 <label>Name<input id="jname" placeholder="Documents to NAS"></label>
-<label>Source folder / rclone remote<input id="jsrc" placeholder="C:\Users\Me\Documents"></label>
-<label>Destination folder / rclone remote<input id="jdst" placeholder="\\NAS\backup\pc  or  remote:bucket/pc"></label>
+<label>Source folder / file / rclone remote</label><div class="pathrow"><input id="jsrc" placeholder="C:\Users\Me\Documents"><button type="button" onclick="openBrowse('jsrc')">📁 Browse…</button></div>
+<label>Destination folder / rclone remote</label><div class="pathrow"><input id="jdst" placeholder="\\NAS\backup\pc  or  remote:bucket/pc"><button type="button" onclick="openBrowse('jdst')">📁 Browse…</button></div>
+<p class="muted">Browse picks a folder or file on this PC / network share. rclone remotes (remote:path) can still be typed.</p>
 <label>Mode <select id="jmode"><option value="incremental">Incremental — never deletes (recommended)</option>
 <option value="full">Full dated snapshot</option><option value="mirror">Mirror — deletes extras (confirm)</option></select></label>
 <label>Schedule <select id="jsched"><option value="daily">Daily</option><option value="hourly">Hourly</option>
@@ -48,6 +56,11 @@ KirraNAS agent: same app, plus it reports jobs/progress to your KirraNAS portal 
 <div id="engine" class="muted"></div></section>
 <section class="card"><h2>⭐ Agent Actions</h2><div id="actions"></div></section>
 </main>
+<div id="picker"><div class="box"><h2>📁 Choose folder or file</h2>
+<div class="pathrow"><input id="pickpath"><button onclick="loadBrowse(document.getElementById('pickpath').value)">Go</button></div>
+<div id="picklist"></div><p><button onclick="pickCurrent()">✔ Use this folder</button>
+<button onclick="newFolder()">＋ New folder here</button>
+<button onclick="document.getElementById('picker').style.display='none'">Cancel</button></p></div></div>
 <div id="dock"><span id="dockstatus">⚠ 0</span><button onclick="scrollTo({top:0,behavior:'smooth'})">↑ Top</button></div>
 <script>
 const $=id=>document.getElementById(id);
@@ -71,5 +84,22 @@ async function toggle(id){await api('/api/toggle',{id});refresh()}
 async function addJob(){await api('/api/jobs',{name:$('jname').value,source:$('jsrc').value,destination:$('jdst').value,
  mode:$('jmode').value,schedule:$('jsched').value,time:$('jtime').value,confirm_mirror:$('jmode').value==='mirror'&&confirm('Mirror DELETES extras at destination. Continue?')});refresh()}
 async function setMode(m){await api('/api/mode',{mode:m,kirranas_url:$('nasurl').value});refresh()}
+
+let pickTarget=null,pickDir='';
+async function openBrowse(id){pickTarget=id;$('picker').style.display='flex';
+ await loadBrowse($(id).value||'')}
+async function loadBrowse(path){const r=await api('/api/browse',{path:path||''});
+ if(r.error){$('picklist').innerHTML='<p class="warn">'+r.error+'</p>';return}
+ pickDir=r.path||'';$('pickpath').value=pickDir;
+ let h=r.parent!==null&&r.parent!==undefined?`<button class="entry" onclick="loadBrowse(${JSON.stringify(r.parent)})">⬆ .. (up)</button>`:'';
+ h+=(r.entries||[]).map(e=>e.dir
+  ?`<button class="entry" onclick="loadBrowse(${JSON.stringify(e.path)})">📁 ${e.name}</button>`
+  :`<button class="entry" onclick="pickFile(${JSON.stringify(e.path)})">📄 ${e.name}</button>`).join('');
+ $('picklist').innerHTML=h||'<p class="muted">Empty folder.</p>'}
+function pickFile(path){$(pickTarget).value=path;$('picker').style.display='none'}
+function pickCurrent(){if(pickDir){$(pickTarget).value=pickDir;$('picker').style.display='none'}}
+async function newFolder(){const name=prompt('New folder name');if(!name||!pickDir)return;
+ const r=await api('/api/mkdir',{parent:pickDir,name});
+ if(r.error)alert(r.error);else loadBrowse(r.path)}
 refresh();setInterval(refresh,2000);
 </script></body></html>

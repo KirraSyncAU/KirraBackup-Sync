@@ -41,3 +41,5 @@ Portal-side KirraNAS receiving, restore wizard, VSS, DPAPI, dashboard
 login, bandwidth/transfers UI, missed-run catch-up report.
 
 Concept, idea and project management — Rasel Mahmud. MIT © Rasel Mahmud.
+
+**Browse picker:** 📁 Browse picker everywhere: source/destination folder or file picker in dashboard (drives, network shares, up/new-folder), rclone remotes still typed.
