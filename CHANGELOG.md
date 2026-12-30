@@ -3,6 +3,18 @@
 Concept, idea and project management — Rasel Mahmud (founder).
 Developers: Ashi and Arizrah. Copyright contact: KirraSyncAU@gmail.com.
 
+## Docs — 30 December 2026
+
+- Rasel docs standard: small centred icon (width 96, no big logo
+  hero), screenshots throughout — 12 real 0.3.8 demo-UI captures in
+  `docs/screenshots/` (SVG-wrapped PNG, demo data only).
+- Installation in the same Kirra pattern everywhere (Native /
+  Docker / Proxmox LXC / Windows EXE+MSI agent+server, first-run
+  wizard, standard token panel, update/uninstall, KirraNAS App
+  Store Default-section choice): README + `docs/INSTALLATION.md`.
+  Honest note included: `Dockerfile`/`lxc/` scripts predate the
+  0.3.8 module split and copy only `app.py`.
+
 ## 0.3.8 — 30 December 2026
 
 Ashi's KirraBackup & Sync 0.3.8 kit, as embedded in KirraNAS
