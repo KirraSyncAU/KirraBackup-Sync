@@ -128,24 +128,21 @@ python3 app.py            # http://<host>:8766/
 ```bash
 git clone https://github.com/KirraSyncAU/KirraBackup-Sync.git
 cd KirraBackup-Sync
-cp config.example.json config.json   # edit mounts in docker-compose.yml
 docker compose up -d --build
 ```
 
-Then open `http://<host>:8766/`. Add your source (read-only) and
-destination mounts in `docker-compose.yml` (examples are commented
-in the file). Update: `git pull && docker compose up -d --build`.
+Then open `http://<host>:8766/` and complete the first-run wizard.
+The image includes the full 0.3.8 module set (`app.py` plus
+`engine.py`, `dashboard.py`, `help_images.py`,
+`kirrabackup_service.py`, `agent_tokens.py`, `migration.py`,
+`manifest.json`, `VERSION` and `assets/`). Config, state and agent
+tokens persist in the `kirrabackup-data` volume across rebuilds.
+Add your source (read-only) and destination mounts in
+`docker-compose.yml` (examples are commented in the file).
+Update: `git pull && docker compose up -d --build`.
 Uninstall: `docker compose down` (add `-v` only if you also want
-the volumes gone; your mounted backup data is untouched either way).
-
-> **Honest note (0.3.8):** the `Dockerfile` and the `lxc/` scripts
-> in this repo predate the 0.3.8 module split — they copy only
-> `app.py`, but 0.3.8 also needs `engine.py`, `dashboard.py`,
-> `help_images.py`, `kirrabackup_service.py`, `agent_tokens.py` and
-> `migration.py` beside it. Until those files are updated, copy the
-> whole app folder into the image/container (as the native installer
-> does) instead of relying on the shipped `COPY` list. See
-> [docs/INSTALLATION.md](docs/INSTALLATION.md).
+the data volume gone; your mounted backup data is untouched either
+way). See [docs/INSTALLATION.md](docs/INSTALLATION.md).
 
 ### 3. Proxmox LXC
 
@@ -163,14 +160,16 @@ bash lxc/install-in-lxc.sh
 ```
 
 Then open `http://<container-ip>:8766/` and complete the first-run
-wizard. Update: copy the new app files over `/opt/kirrabackup`
-(keep `config.json`/`state.json`), then
+wizard. The `lxc/` scripts copy the full 0.3.8 module set (see
+Docker above), not `app.py` alone. Update: re-run
+`bash lxc/install-in-lxc.sh` inside the container from a fresh clone
+(existing `config.json`/`state.json`/`agent-tokens.json` in
+`/opt/kirrabackup` are kept), or copy the new app files over
+`/opt/kirrabackup` keeping those three files, then
 `systemctl restart kirrabackup`. Uninstall:
 `systemctl disable --now kirrabackup` and remove
 `/etc/systemd/system/kirrabackup.service`; delete
 `/opt/kirrabackup` only if you also want the config/state gone.
-(The module-split note under Docker applies to the `lxc/` scripts
-too — copy the whole app folder in.)
 
 ### 4. Windows — EXE + MSI (server + agent)
 

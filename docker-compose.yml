@@ -1,12 +1,26 @@
+# KirraBackup & Sync 0.3.8 — Docker Compose
+# Concept, idea and project management — Rasel Mahmud (founder).
+# Developers: Ashi and Arizrah. Copyright contact: KirraSyncAU@gmail.com
+#
+#   docker compose up -d --build     # then http://<host>:8766/
+#   docker compose down              # stop (data volume kept)
+#
+# Config, state and agent tokens persist in the kirrabackup-data
+# volume (/app/data in the container) across rebuilds. Add your own
+# source (read-only) and destination mounts below.
 services:
   kirrabackup:
     build: .
+    image: kirrabackup-sync:0.3.8
     container_name: kirrabackup
     restart: unless-stopped
     ports:
       - "8766:8766"
     volumes:
-      - ./config.json:/app/config.json
+      - kirrabackup-data:/app/data
       # Add your source (read-only) and destination mounts, e.g.:
       # - /mnt/photos:/data/photos:ro
       # - /mnt/backup:/data/backup
+
+volumes:
+  kirrabackup-data:

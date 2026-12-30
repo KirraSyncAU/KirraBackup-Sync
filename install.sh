@@ -1,16 +1,19 @@
 #!/usr/bin/env bash
-# KirraBackup installer for Debian/Ubuntu (CasaOS-style one-liner).
+# KirraBackup & Sync 0.3.8 installer for Debian/Ubuntu (one-liner).
 #
-#   curl -fsSL https://raw.githubusercontent.com/KirraSyncAU/kirrabackup/main/install.sh | sudo bash
-#   curl -fsSL https://raw.githubusercontent.com/KirraSyncAU/kirrabackup/main/install.sh | sudo bash -s -- --with-docker
+#   curl -fsSL https://raw.githubusercontent.com/KirraSyncAU/KirraBackup-Sync/main/install.sh | sudo bash
+#   curl -fsSL https://raw.githubusercontent.com/KirraSyncAU/KirraBackup-Sync/main/install.sh | sudo bash -s -- --with-docker
 #
-# Idempotent: safe to re-run to update. Existing config.json/state are kept.
-# rclone is installed as the backup engine.
+# Concept, idea and project management — Rasel Mahmud (founder).
+# Developers: Ashi and Arizrah. Copyright contact: KirraSyncAU@gmail.com
+# Idempotent: safe to re-run to update. Existing config.json, state.json
+# and agent-tokens.json are kept. rclone (credited upstream) is
+# installed as the backup engine.
 set -euo pipefail
 
 APP="kirrabackup"
-APP_NAME="KirraBackup"
-REPO="KirraSyncAU/kirrabackup"
+APP_NAME="KirraBackup & Sync"
+REPO="KirraSyncAU/KirraBackup-Sync"
 PORT="8766"
 BRANCH="${KIRRA_BRANCH:-main}"
 INSTALL_DIR="${KIRRA_INSTALL_DIR:-/opt/$APP}"
@@ -20,6 +23,15 @@ DRY_RUN=0
 UNINSTALL=0
 PURGE=0
 EXTRA_PKGS="rclone"
+# 0.3.8 module split: app.py imports these sibling modules — app.py
+# alone crashes with ModuleNotFoundError: No module named 'engine'.
+# Keep in step with manifest.json drop_in.replace (+ VERSION/assets).
+APP_FILES="app.py engine.py dashboard.py help_images.py
+kirrabackup_service.py agent_tokens.py migration.py
+manifest.json VERSION config.example.json LICENSE COPYRIGHT.md
+assets/icon.svg"
+# Kept across updates; never overwritten from the source tree.
+KEEP_FILES="config.json state.json agent-tokens.json"
 
 usage() {
   cat <<EOF
@@ -43,6 +55,7 @@ Dashboard:   http://<host>:$PORT/  (LAN only - do not port-forward)
 EOF
 }
 
+ORIGINAL_ARGS=("$@")
 while [ $# -gt 0 ]; do
   case "$1" in
     --with-docker) WITH_DOCKER=1 ;;
@@ -65,7 +78,7 @@ run() {
 # Re-exec with sudo when needed (not for --help/--dry-run).
 if [ "$(id -u)" -ne 0 ] && [ "$DRY_RUN" = 0 ]; then
   if command -v sudo >/dev/null 2>&1 && [ -f "$0" ]; then
-    exec sudo -E bash "$0" "$@"
+    exec sudo -E bash "$0" "${ORIGINAL_ARGS[@]}"
   fi
   echo "Please run as root (or install sudo): curl ... | sudo bash" >&2
   exit 1
@@ -91,7 +104,7 @@ uninstall() {
 
 if ! command -v apt-get >/dev/null 2>&1 && [ "$DRY_RUN" = 0 ]; then
   echo "This installer targets Debian/Ubuntu (apt-get not found)." >&2
-  echo "Manual install: git clone https://github.com/$REPO.git && cd $APP && python3 app.py" >&2
+  echo "Manual install: git clone https://github.com/$REPO.git && cd KirraBackup-Sync && python3 app.py" >&2
   exit 1
 fi
 
@@ -139,25 +152,43 @@ else
   fi
 fi
 
-# --- Install files, preserving existing config/state on update
+# --- Verify the source tree is complete (0.3.8 modules beside app.py)
+if [ "$DRY_RUN" = 0 ]; then
+  for f in $APP_FILES; do
+    if [ ! -f "$SRC/$f" ]; then
+      echo "Source is incomplete: missing $f" >&2
+      echo "Use a full clone/tarball of https://github.com/$REPO" >&2
+      exit 1
+    fi
+  done
+fi
+
+# --- Install files, preserving existing config/state/tokens on update
 log "Installing to $INSTALL_DIR"
 run mkdir -p "$INSTALL_DIR"
 KEEP="$(mktemp -d)"
-for f in config.json state.json; do
+for f in $KEEP_FILES; do
   if [ -f "$INSTALL_DIR/$f" ]; then run cp -a "$INSTALL_DIR/$f" "$KEEP/$f"; fi
 done
 if [ "$DRY_RUN" = 0 ]; then
-  # Copy app files (not VCS/caches); config.json restored afterwards.
+  # Copy the whole app tree (all modules, manifest, VERSION, assets;
+  # not VCS/caches or local config/state/tokens, restored afterwards).
   (cd "$SRC" && tar --exclude='./.git' --exclude='./__pycache__' \
-      --exclude='./config.json' -cf - .) | (cd "$INSTALL_DIR" && tar -xf -)
-  for f in config.json state.json; do
+      --exclude='./config.json' --exclude='./state.json' \
+      --exclude='./agent-tokens.json' --exclude='./data' \
+      -cf - .) | (cd "$INSTALL_DIR" && tar -xf -)
+  for f in $KEEP_FILES; do
     if [ -f "$KEEP/$f" ]; then cp -a "$KEEP/$f" "$INSTALL_DIR/$f"; fi
   done
   if [ ! -f "$INSTALL_DIR/config.json" ] && [ -f "$INSTALL_DIR/config.example.json" ]; then
     cp "$INSTALL_DIR/config.example.json" "$INSTALL_DIR/config.json"
   fi
+  for f in $APP_FILES; do
+    [ -f "$INSTALL_DIR/$f" ] || { echo "Install incomplete: missing $INSTALL_DIR/$f" >&2; exit 1; }
+  done
 else
-  echo "[dry-run] copy $SRC -> $INSTALL_DIR (preserving config.json/state.json)"
+  echo "[dry-run] copy $SRC -> $INSTALL_DIR (preserving $KEEP_FILES)"
+  echo "[dry-run] verify installed: $APP_FILES"
 fi
 rm -rf "$KEEP"
 
@@ -217,9 +248,10 @@ $APP_NAME installed.
   Dashboard : http://$IP:$PORT/
   Service   : systemctl status $APP
   Logs      : journalctl -u $APP -f
-  Update    : re-run this installer (config/state are preserved)
+  Update    : re-run this installer (config/state/tokens preserved)
   Uninstall : sudo bash install.sh --uninstall
 
-WARNING: LAN only. The dashboard has no login in v1 - never
-port-forward port $PORT. Add login/SSL before any wider exposure.
+Next: open the dashboard and complete the first-run wizard (create
+this app's own admin login). LAN only — never port-forward the plain
+HTTP port $PORT; use HTTPS (e.g. the KirraNAS Gatekeeper) beyond it.
 EOF

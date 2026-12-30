@@ -3,6 +3,26 @@
 Concept, idea and project management — Rasel Mahmud (founder).
 Developers: Ashi and Arizrah. Copyright contact: KirraSyncAU@gmail.com.
 
+## Docker/LXC/installer fix — 30 December 2026
+
+- `Dockerfile`, `docker-compose.yml`, `lxc/create-proxmox-lxc.sh`,
+  `lxc/install-in-lxc.sh` and `install.sh` now include the full
+  0.3.8 module set (`engine.py`, `dashboard.py`, `help_images.py`,
+  `kirrabackup_service.py`, `agent_tokens.py`, `migration.py`,
+  `manifest.json`, `VERSION`, `assets/`) beside `app.py` — the old
+  `app.py`-only copies crashed with
+  `ModuleNotFoundError: No module named 'engine'`. The broken-path
+  warning in the docs is removed.
+- Docker: config/state/agent tokens persist in the
+  `kirrabackup-data` volume (`/app/data`); `.dockerignore` keeps
+  local config/state/tokens out of the image.
+- `install.sh` points at the canonical
+  `KirraSyncAU/KirraBackup-Sync` repo, verifies the module set
+  before/after installing, and preserves `agent-tokens.json` as
+  well as `config.json`/`state.json` on update.
+- LXC create script no longer pushes a non-existent `scripts/`
+  folder.
+
 ## Docs — 30 December 2026
 
 - Rasel docs standard: small centred icon (width 96, no big logo
@@ -12,8 +32,8 @@ Developers: Ashi and Arizrah. Copyright contact: KirraSyncAU@gmail.com.
   Docker / Proxmox LXC / Windows EXE+MSI agent+server, first-run
   wizard, standard token panel, update/uninstall, KirraNAS App
   Store Default-section choice): README + `docs/INSTALLATION.md`.
-  Honest note included: `Dockerfile`/`lxc/` scripts predate the
-  0.3.8 module split and copy only `app.py`.
+  (The `Dockerfile`/`lxc/` module-split note it carried is fixed
+  by the entry above.)
 
 ## 0.3.8 — 30 December 2026
 
