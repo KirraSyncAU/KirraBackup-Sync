@@ -3,6 +3,33 @@
 Concept, idea and project management — Rasel Mahmud (founder).
 Developers: Ashi and Arizrah. Copyright contact: KirraSyncAU@gmail.com.
 
+## Password health — 30 December 2026 (Rasel)
+
+- Live password strength meter wherever a password is set/changed.
+  In this app that is the first-run setup wizard's own-login
+  creation (`app.py`); `dashboard.py`/`engine.py` have no user/admin
+  create/reset — their password fields hold existing remote /
+  backup-server credentials, and login/token/current-password
+  fields are excluded, so no meter there.
+- As you type: Weak/Fair/Strong/Excellent bar + score checks
+  (length, character mix, common/weak, same-as-username, confirm
+  match), show/hide eye on both boxes, and Essential Eight tips
+  (unique passphrase 14+, password manager, MFA/passkey, never
+  share/reuse). Checked locally in the browser only.
+- Very weak passwords are blocked on client AND server with a plain
+  reason (under 8 characters, common — including common word +
+  digit/symbol tail — or equal to the username); Weak/Fair are
+  allowed only after a warning/confirm. Confirm-password mismatch
+  is blocked both sides. Plaintext is never logged or stored —
+  only the existing salted hash is saved.
+- Tests: new `tests/test_password_health.py` (9 tests); stale
+  `tests/test_setup_wizard.py` rewritten to the real API
+  (`setup_done`/`setup_own_login`/`check_own_login`) — it tested
+  functions that never existed here and failed at `657ea0d`.
+  Full suite 23/23 OK; browser/server scoring verified identical.
+- Note: KirraNAS embeds a copy under `apps/kirrabackup` — sync it
+  from this repo; not deployed/released here.
+
 ## Help → About standard — 30 December 2026 (Rasel)
 
 - Help → About completed: version/build, GitHub repo + KirraSyncAU org,
