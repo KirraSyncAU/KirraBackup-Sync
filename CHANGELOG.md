@@ -3,6 +3,19 @@
 Concept, idea and project management — Rasel Mahmud (founder).
 Developers: Ashi and Arizrah. Copyright contact: KirraSyncAU@gmail.com.
 
+## Embedded in KirraNAS: this NAS auto-connects — 30 December 2026 (Rasel)
+
+- 🟢 **No more empty Add KirraNAS form inside KirraNAS:** when
+  KirraBackup runs embedded, KirraNAS passes its name/address
+  (`KIRRABACKUP_EMBEDDED_NAS_NAME/URL`; native falls back to the
+  hostname) and **This KirraNAS (<hostname>)** auto-registers in
+  Added KirraNAS servers + the left panel, status connected, no
+  secret key to paste (local trust, Gatekeeper/SSO in front).
+  It cannot be disconnected/edited/deleted; the Add form remains
+  for *another* KirraNAS. Standalone Windows is unchanged: add
+  KirraNAS manually with its token. Tests:
+  `tests/test_embedded_autoconnect.py`.
+
 ## Agent download — Setup EXE + MSI only — 30 December 2026 (Rasel)
 
 - ⬇ **Integrations → Agent download** (linked from Cloud & Shares →

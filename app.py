@@ -34,7 +34,7 @@ rclone engine credited upstream.
 
 Usage: python3 app.py [--config config.json] [--port 8766] [--demo]
 """
-import argparse, hashlib, hmac, json, os, re, secrets, sys, threading, time
+import argparse, hashlib, hmac, json, os, re, secrets, socket, sys, threading, time
 from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -59,6 +59,17 @@ def _engine():
     return engine
 
 
+def _embedded_nas_env():
+    """This wrapper only runs embedded in KirraNAS, so this NAS
+    auto-connects in KirraBackup (Rasel, 30 Dec 2026) — no address
+    or secret key for the user to paste. KirraNAS may pass its LAN
+    address/name explicitly (Docker); native falls back to hostname."""
+    host = socket.gethostname() or "kirranas"
+    os.environ.setdefault("KIRRABACKUP_EMBEDDED_NAS_NAME", host)
+    os.environ.setdefault("KIRRABACKUP_EMBEDDED_NAS_URL",
+                          f"https://{host}:8768")
+
+
 def _service_module():
     """Import the kit service once, pointed at our data dir.
 
@@ -69,6 +80,7 @@ def _service_module():
     """
     global _service
     if _service is None:
+        _embedded_nas_env()
         os.environ["KIRRABACKUP_HOME"] = str(CFG_PATH.parent)
         import kirrabackup_service as svc
         _service = svc
