@@ -22,6 +22,10 @@ from engine import (Store, VERSION, is_due, next_run, rclone_path, run_job,
     new_agent_token, new_totp_secret, otpauth_uri, verify_totp)
 from dashboard import HTML as _HTML
 try:
+    import agent_downloads as _agent_downloads
+except Exception:
+    _agent_downloads = None
+try:
     from help_images import HELP_IMAGES
 except Exception:
     HELP_IMAGES = {}
@@ -517,6 +521,36 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(body))); self.end_headers()
         self.wfile.write(body)
     def do_GET(self):
+        if self.path == "/api/agent-downloads":
+            if _agent_downloads is None:
+                body = json.dumps({"error": "agent_downloads module missing"}).encode()
+                self.send_response(503)
+            else:
+                body = json.dumps(_agent_downloads.manifest()).encode()
+                self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Content-Length", str(len(body))); self.end_headers()
+            self.wfile.write(body); return
+        if self.path.startswith("/api/agent-downloads/"):
+            name = self.path.rsplit("/", 1)[-1].split("?")[0]
+            path = _agent_downloads.resolve(name) if _agent_downloads else None
+            if path is None:
+                body = json.dumps({"error": "That agent file is not on this server yet. "
+                    "Build it from the BuildKit/source in windows/ "
+                    "(Integrations -> Agent download) or place the real built file "
+                    "in the agent-downloads folder; no placeholder binary is served."}).encode()
+                self.send_response(404); self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(body))); self.end_headers()
+                self.wfile.write(body); return
+            data = path.read_bytes()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/octet-stream")
+            self.send_header("Content-Disposition", f'attachment; filename="{name}"')
+            self.send_header("X-Checksum-Sha256", hashlib.sha256(data).hexdigest())
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Content-Length", str(len(data))); self.end_headers()
+            self.wfile.write(data); return
         if self.path.startswith("/api/windows-agent.ps1"):
             from urllib.parse import urlparse, parse_qs
             q=parse_qs(urlparse(self.path).query)

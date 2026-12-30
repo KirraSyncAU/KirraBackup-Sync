@@ -227,6 +227,35 @@ is offered as well; existing jobs and settings are kept as they are.
 
 ![First-run wizard — create the app's own admin login, or continue without one on a trusted LAN](docs/screenshots/09-first-run-wizard.svg)
 
+### Download the agent — EXE / MSI / BuildKit (agent download standard)
+
+In the app: **Integrations → Agent download** (beside the token
+panel — same standard in every Kirra app with an agent; also linked
+from Cloud & Shares → Windows agent). It lists, for Windows agent
+**v0.1.2** (app v0.3.8): `KirraBackup-Setup-0.1.2.exe`,
+`KirraBackup-0.1.2.msi`, `KirraBackup-BuildKit-0.1.2.zip` and
+`SHA256SUMS.txt`, with version, SHA-256 and install steps in one
+place (`GET /api/agent-downloads`).
+
+**No fake binaries:** no EXE/MSI is committed to GitHub. A file is
+downloadable from the app only when the real built file has been
+placed in the server's `agent-downloads/` folder (or
+`$KIRRABACKUP_AGENT_DOWNLOAD_DIR`, e.g. your Final Apps share
+mounted there); the SHA-256 shown is then computed from that exact
+file. Until then the panel links the BuildKit/source in
+[`windows/`](windows/) and GitHub releases, and the generated .ps1
+agent remains for a PC without this app. Steps: download or build
+→ verify SHA-256 → install as admin (unsigned: SmartScreen → More
+info → Run anyway, own build only) → connect with Agent URL + the
+**existing** token → Dry-run, then Run now.
+
+**KirraNAS-embedded note:** the embedded app subclasses this kit's
+service handler, so syncing `agent_downloads.py` +
+`kirrabackup_service.py` + `dashboard.py` into the KirraNAS
+`apps/kirrabackup` embed gives the embedded app the same panel and
+endpoint. That embed sync is a KirraNAS-side step (not done in this
+repo).
+
 ### Connect an agent — standard token panel
 
 Windows Backup PCs and other agents connect with a scoped agent

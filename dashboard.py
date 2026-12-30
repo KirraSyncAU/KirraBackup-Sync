@@ -184,6 +184,7 @@ details{margin:6px 0}summary{cursor:pointer}
 <label>NAS share name<input id="agentshare" value="backups" oninput="agentLink()"></label>
 <label>Daily time<input id="agenttime" type="time" value="02:00" oninput="agentLink()"></label>
 <p><a id="agentdl" href="/api/windows-agent.ps1?share=backups&amp;time=02:00" download="KirraNAS-Windows-Agent.ps1"><button type="button">⬇ Download Windows agent (.ps1)</button></a></p>
+<p class="muted">Want the full Windows app/agent instead? <button type="button" onclick="showTab('integrations','Agent download')">⬇ Windows agent EXE / MSI / BuildKit download</button> (version, SHA-256 and steps).</p>
 </div></section>
 <section class="panel" data-tab="cloud" data-sub="Sync job"><div class="card">
 <h3>Sync job</h3>
@@ -223,6 +224,19 @@ details{margin:6px 0}summary{cursor:pointer}
 <button onclick="agentToken(true)">Generate NEW token</button>
 <button onclick="copyToken()">📋 Copy</button><button onclick="hideToken()">Hide</button>
 <div id="tokenbox" class="muted"></div></div></section>
+<section class="panel" data-tab="integrations" data-sub="Agent download"><div class="card">
+<h2>⬇ Download the Windows agent — EXE / MSI / BuildKit (agent v0.1.2, app v0.3.8)</h2>
+<p class="muted">Agent download standard (all Kirra apps): version, file, SHA-256 and steps in one place, beside the token panel. <b>No EXE/MSI binary is committed to GitHub</b> — a file is downloadable here only when the real built file has been placed on this server (<code>agent-downloads/</code> folder); its hash is then computed from that file. Until then, build it from the BuildKit/source in <code>windows/</code> or take it from your Final Apps share / a GitHub release. For a PC <u>without</u> this app, the generated .ps1 agent under Cloud &amp; Shares → Windows agent still works.</p>
+<div id="agentdownloads"><p class="muted">Checking this server for built agent files…</p></div>
+<p class="muted">BuildKit/source: <a href="https://github.com/KirraSyncAU/KirraBackup-Sync/blob/main/windows/README.md" target="_blank" rel="noopener">windows/README.md</a> · <a href="https://github.com/KirraSyncAU/KirraBackup-Sync/blob/main/windows/windows-installer/Build-All.cmd" target="_blank" rel="noopener">Build-All.cmd</a> · <a href="https://github.com/KirraSyncAU/KirraBackup-Sync/blob/main/docs/INSTALLATION.md" target="_blank" rel="noopener">Installation guide</a> · <a href="https://github.com/KirraSyncAU/KirraBackup-Sync/releases" target="_blank" rel="noopener">GitHub releases</a></p>
+<ol>
+<li>Download the EXE/MSI above when available, or unzip the BuildKit, open <code>windows-installer</code> and double-click <b>Build-All.cmd</b> on Windows (winget installs Python 3.12, Inno Setup 6, .NET SDK 8, WiX 5.0.2 pinned).</li>
+<li>Verify the SHA-256 shown for the file (or in SHA256SUMS.txt) before running it.</li>
+<li>Install as admin — EXE or MSI, same app (unsigned: SmartScreen → More info → Run anyway, only for your own build). Silent service + tray start; dashboard at http://127.0.0.1:8766/; closing the browser never stops backups.</li>
+<li>Connect with the Agent URL + <b>existing</b> agent token from Integrations → ⭐ Main settings — do not generate a new token for another agent.</li>
+<li>Add a job, Dry-run first, then Run now; confirm progress + Agent Actions entry.</li>
+</ol>
+</div></section>
 <section class="panel" data-tab="integrations" data-sub="KirraNAS servers"><div class="card"><h2>KirraNAS servers</h2>
 <p class="muted">Multiple KirraNAS, each with its own secret key. 🔌 Test before connecting; status light 🟢 connected / 🟡 testing / 🔴 failed / ⚪ disconnected — same as App Store.</p>
 <div id="intservers"></div><button onclick="showTab('servers','Add KirraNAS')">＋ Add KirraNAS</button></div></section>
@@ -767,6 +781,7 @@ function renderActionGraph(s){const el=$('actiongraph');if(!el)return;
  <div class="muted">Success ${Math.round(done/total*100)}% of logged actions</div></div></div></div>
  <div class="card"><h3>Actions — last 7 days</h3><div class="daybars">${days.map(([d,n])=>`<div class="daybar"><b>${n}</b><i style="height:${Math.max(3,n/maxDay*90)}px"></i>${d}</div>`).join('')}</div></div>
  <div class="card"><h3>Jobs — last progress</h3>${jobBars}</div></div>`}
+async function loadAgentDownloads(){const el=$('agentdownloads');if(!el)return;try{const r=await fetch('/api/agent-downloads');const d=await r.json();let h='<table><tr><th>File</th><th>Version</th><th>SHA-256</th><th>Download</th></tr>';for(const f of (d.files||[])){h+='<tr><td><b>'+esc(f.name)+'</b><br><span class="muted">'+esc(f.label)+' — '+esc(f.note)+'</span></td><td>'+esc(f.version)+'</td><td><small>'+(f.sha256?esc(f.sha256):'not on this server yet — build from BuildKit/source, hash appears here when the real file is placed')+'</small></td><td>'+(f.available&&f.download_url?'<a href="'+esc(f.download_url)+'"><button type="button">⬇ Download</button></a>':'<span class="muted">not built/placed yet</span>')+'</td></tr>'}h+='</table><p class="muted">'+esc(d.note||'')+'</p>';el.innerHTML=h}catch(e){el.innerHTML='<p class="muted">Could not check this server for agent files — use the BuildKit/source links below.</p>'}}
 function agentLink(){$('agentdl').href='/api/windows-agent.ps1?share='+encodeURIComponent($('agentshare').value||'backups')+'&time='+encodeURIComponent($('agenttime').value||'02:00')}
 async function toggleJob(kind,id){await api('/api/toggle',{kind,id});refresh()}
 function delJob(kind,id){kwConfirm('Remove?','Remove this '+(kind==='pair'?'sync pair':'backup job')+'? No files are deleted.',async v=>{if(v){await api('/api/delete-job',{kind,id});refresh()}})}
@@ -942,5 +957,5 @@ remoteForm();bsForm();renderRcloneOpts();loadRemotes();
  const tab=TABS.some(t=>t[0]===parts[0])?parts[0]:'overview';
  showTab(tab,parts[1]||undefined);
  if(parts[2]==='shell'&&parts[3]){shellJobId=parts[3];shellName='job'}})();
-refresh();setInterval(refresh,1000);
+refresh();loadAgentDownloads();setInterval(refresh,1000);
 </script></body></html>"""

@@ -3,6 +3,22 @@
 Concept, idea and project management — Rasel Mahmud (founder).
 Developers: Ashi and Arizrah. Copyright contact: KirraSyncAU@gmail.com.
 
+## Agent download standard — 30 December 2026 (Rasel)
+
+- ⬇ **Integrations → Agent download** (linked from Cloud & Shares →
+  Windows agent): Windows agent EXE / MSI / BuildKit (agent v0.1.2,
+  app v0.3.8) with version, SHA-256 and steps beside the token
+  panel, `GET /api/agent-downloads` + allowlisted file serving
+  (`agent_downloads.py`). No fake binaries: downloadable only when
+  the real built file is placed in `agent-downloads/` (or
+  `$KIRRABACKUP_AGENT_DOWNLOAD_DIR`); hash computed from that file,
+  otherwise BuildKit/source in `windows/` + releases links; the
+  generated .ps1 agent is unchanged. KirraNAS embed: sync
+  `agent_downloads.py` + `kirrabackup_service.py` + `dashboard.py`
+  into `apps/kirrabackup` (embedded handler subclasses the kit
+  handler) — KirraNAS-side step, not done here. Tests:
+  tests/test_agent_downloads.py.
+
 ## User source labelling — 30 December 2026 (Rasel)
 
 - 👥 **Settings → 👥 Users** lists every sign-in account with a
