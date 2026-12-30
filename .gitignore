@@ -1,5 +1,8 @@
 config.json
 state.json
+agent-tokens.json
+data/
 __pycache__/
 *.pyc
-assets/media-generation-*
+*.exe
+*.msi

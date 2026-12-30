@@ -1,0 +1,44 @@
+# Changelog — KirraBackup & Sync
+
+Concept, idea and project management — Rasel Mahmud (founder).
+Developers: Ashi and Arizrah. Copyright contact: KirraSyncAU@gmail.com.
+
+## 0.3.8 — 30 December 2026
+
+Ashi's KirraBackup & Sync 0.3.8 kit, as embedded in KirraNAS
+(main `0c293da`/`ecf50f6`), brought into this repository as the main
+app. Kit sha256
+`4089072157ed4695b12d965bd1e41bf04095f050f2e96a9ec700b2f7df507920`.
+
+- Backup jobs + sync pairs with selectable rclone option flags;
+  edit jobs/sync pairs in place.
+- UTF-8-safe shell output: Bengali/Unicode filenames and stray bytes
+  no longer crash a run.
+- Left-panel connected-servers tree: remotes, shares, Duplicati /
+  UrBackup servers and KirraNAS servers; select one for the same
+  Configure backup window.
+- Duplicati (encrypted deduplicated) and UrBackup (PC file + image)
+  servers connectable inside the app via their real API login —
+  upstream, credited, never forked.
+- Essential Eight regular-backup checklist and 3-2-1 checks.
+- Agent token panel to the Kirra standard: always visible
+  (Integrations → ⭐ Main settings), KirraWatch structure, Agent URL,
+  "use existing token, do not generate new" warning, admin/TOTP
+  reveal, Show existing + Copy + Hide, auto-hide 60s, Generate NEW
+  replaces existing.
+- Help → About (no separate About tab); in-app help guide with
+  screenshots.
+- KirraNAS embedded mode: Default-section app (user's choice, not
+  default-installed), Gatekeeper SSO or own login, first-run wizard,
+  lossless config migration, Windows agent connection via scoped
+  Integration agent token.
+- Exact app icon embedded as base64 (`assets/icon.svg`, PNG sha256
+  `0b169b6d…`) — binary files cannot be snapshot-pushed.
+
+## Windows 0.1.2 — 28 December 2026
+
+Silent background service, no console; upgrade removes old client.
+
+## Windows 0.1.1 — 28 December 2026
+
+Browse folder/file picker everywhere.

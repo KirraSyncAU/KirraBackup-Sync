@@ -1,149 +1,108 @@
-<p align="center"><img src="assets/icon.webp" width="160" alt="KirraBackup icon"></p>
+<p align="center"><img src="assets/icon.svg" width="120" alt="KirraBackup &amp; Sync icon"></p>
 
-# KirraBackup
+# KirraBackup & Sync
 
-Safe automatic backup and restore for self-hosted Immich and
-local/network folders — rclone engine, scheduled incremental/full
-backups, simple web dashboard. **Originals untouched, no deletes by
-default.**
+**Version 0.3.8** — backup and sync for PCs, servers and
+[KirraNAS OS](https://github.com/KirraSyncAU/KirraNAS): backup jobs and
+sync pairs, schedules, versioned copies, a left-panel connected-servers
+tree, and an Essential Eight regular-backup checklist. Open source,
+no subscription, no limitations.
 
-## ⭐ Agent Actions (planned)
+Concept, idea and project management — **Rasel Mahmud** (founder).
+Developers: **Ashi and Arizrah**. Copyright contact:
+**KirraSyncAU@gmail.com**. MIT licence — see [LICENSE](LICENSE) and
+[COPYRIGHT.md](COPYRIGHT.md).
 
-Coming to KirraBackup, following KirraWatch: a visible **Agent Actions** log in the portal menu reporting every backup job in plain English with expandable technical detail. Agents will auto-create Cases and auto-close them only after the backup is verified; failures will sit in **Action Needed** for you, with a weekly report summary. *Planned, not yet built.*
+## One app, three upstream engines (credited, never forked)
 
-## 🪟 KirraBackup for Windows (sample)
+- **rclone** — cloud sync/mount, crypt encryption, 70+ remotes
+  (SFTP, S3, cloud drives, …). Selectable rclone option flags in the
+  GUI; UTF-8-safe shell output (Unicode filenames never crash a run).
+- **Duplicati** — encrypted, deduplicated, versioned backup. Connect
+  an existing Duplicati server (default port 8200) with its real API
+  login and manage it from the same Configure backup window.
+- **UrBackup** — PC file + whole-disk image client/server backup.
+  Connect an existing UrBackup server (default port 55414) the same
+  way.
 
-Standalone Windows app — **no VM, LXC or KirraNAS needed**: a Windows
-silent background service (no console window) runs the schedule (even logged out) and serves the dashboard
-with progress bars on `http://127.0.0.1:8766/`; **rclone is the
-engine** (your existing remotes), built-in safe copy for local
-folders. Optionally connects to KirraNAS as its backup agent.
-Themes (Purple/White/Kirra/Midnight/Ocean), plain-English Agent
-Actions, EXE + MSI build kit.
-
-▶ [Try the live demo](https://kirrasyncau.github.io/kirrabackup/demo/) (real dashboard layout, sample data) · Code + build kit: [windows/](windows/)
-
-## Screenshot
-
-![KirraBackup dashboard (demo data)](docs/screenshot-dashboard.svg)
-
-![KirraBackup & Sync in KirraNAS — unified jobs, Essential Eight checklist, Windows agent (demo data)](docs/screenshot-kirranas-module.svg)
-
-**Testing:** step-by-step test guide with expected results — [TESTING.md](TESTING.md).
-
-KirraSyncAU builds open, secure, subscription-free software. KirraBackup is led by founder Rasel Mahmud — concept, product vision and project management — with development executed by Ashi and Arizrah as part of the KirraSyncAU team.
-
-## Vision: one backup product, three engines
-
-KirraBackup combines **rclone** (cloud sync/mount, crypt encryption,
-Windows agent), **Duplicati** (encrypted, deduplicated, versioned
-backup) and **UrBackup** (PC file + whole-disk image client/server) —
-all upstream, credited, never forked — under one unified job model
-with **Essential Eight** regular-backup mapping and 3-2-1 checks.
-Architecture and roadmap: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
-KirraBackup also ships integrated in
-[KirraNAS OS](https://github.com/KirraSyncAU/KirraNAS) as the
-KirraBackup & Sync module.
+Upstream components remain under their own licences and trademarks;
+credit and ownership stay upstream.
 
 ## Features
 
-- **Jobs:** any source → destination: local folders, SMB/NFS mounts,
-  or rclone remotes (SFTP, S3, cloud drives, ...).
-- **Modes:** Incremental (default, only changed files, never deletes),
-  Full (dated snapshot folder), Mirror (`rclone sync`, deletes extras —
-  only when explicitly chosen, with confirmation in the GUI).
-- **Schedules:** hourly, daily, weekly, or custom cron, with
-  missed-run catch-up. Run now and pause per job.
-- **Immich preset:** backs up the library/upload files plus a Postgres
-  database dump (`db_dump_cmd`) together, so a restore target can
-  become the main Immich with albums, faces and users intact.
-- **Basic presets** for new users (Photos/Immich, Documents, Whole
-  folder) with sensible defaults; **advanced options** for exclude
-  patterns, bandwidth limit, transfers and checksum.
-- **Dashboard:** job cards with status, last run, files, size and log
-  tail; add/edit jobs from the GUI.
-- Python standard library only, no dependencies. If rclone is not
-  installed, local-path jobs use a built-in copy engine with the same
-  no-delete semantics.
+- **Jobs + sync pairs:** any source → destination (local folders,
+  SMB/NFS shares, rclone remotes), edited in place. Incremental
+  (never deletes, default), Full (dated snapshot) and Mirror modes;
+  hourly/daily/weekly/custom-cron schedules with missed-run catch-up,
+  run-now, pause, live progress and shell log.
+- **Connected servers tree:** connected remotes, network shares,
+  Duplicati/UrBackup servers and KirraNAS servers show in the
+  left panel and on Overview — select any one to configure backup in
+  the same window. Multiple KirraNAS servers, each with its own
+  secret key, test-before-connect and status light.
+- **Essential Eight:** regular-backup checklist and evidence
+  (regular, versioned/encrypted, offline/immutable copy, tested
+  restores) plus 3-2-1 checks.
+- **Agent token panel (Kirra standard):** always visible in
+  Integrations → ⭐ Main settings, KirraWatch structure — Agent URL,
+  "Installing another agent? Use the existing token, do not generate
+  a new one", admin/TOTP-confirmed reveal, Show existing + Copy +
+  Hide, hidden until revealed, auto-hide after 60 seconds, and
+  Generate NEW (replaces the existing token) with its warning.
+  Each Kirra app mints its own token; KirraNAS mints tokens only for
+  agents connecting to KirraNAS.
+- **Help → About:** in-app end-user guide (screenshots included) and
+  About under Help — version, repository, credit, licence and
+  contact. No separate About tab.
+- **Login:** first-run wizard and the app's own login (username
+  case-insensitive, password case-sensitive), optional TOTP
+  "Confirm it's you" for privileged actions; inside KirraNAS,
+  Continue with KirraNAS Gatekeeper SSO or the app's own login.
+- Python standard library only — no dependencies.
 
-> **Security:** first run opens the setup wizard (`/setup`): create your own admin login, or explicitly continue without login on a trusted LAN only and never
-> port-forward the dashboard. Add login before any wider exposure.
+## KirraNAS
 
-## Quick install (Debian/Ubuntu)
+KirraBackup & Sync 0.3.8 is embedded in KirraNAS OS as a
+**Default-section app: installing is the user's choice, it is not
+installed by default.** Native or Docker, data under
+`/srv/kirra-apps/kirrabackup`, HTTPS through the KirraNAS Gatekeeper
+front door (port 8478), uninstallable with keep/remove-data choice.
+Existing jobs/settings migrate losslessly (old configs are kept once
+as `config.json.pre-migration.bak`). Windows Backup PCs connect to
+KirraNAS with a scoped agent token from Settings → Integration —
+never an admin password. See [manifest.json](manifest.json).
 
-One command, CasaOS-style — installs Python, downloads KirraBackup to
-`/opt/kirrabackup`, creates a systemd service and starts it:
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/KirraSyncAU/kirrabackup/main/install.sh | sudo bash
-```
-
-Then open `http://<host>:8766/` on your LAN.
-
-Options: `--with-docker` / `--no-docker`, `--branch NAME`, `--dry-run`
-(print actions, change nothing), `--uninstall` (add `--purge` to also
-delete `/opt/kirrabackup`). Re-running the installer updates in place and
-preserves `config.json` and state.
-
-Manual install:
-
-```bash
-git clone https://github.com/KirraSyncAU/kirrabackup.git
-cd kirrabackup
-cp config.example.json config.json   # edit as needed
-python3 app.py                       # http://localhost:8766/
-```
-
-> LAN only — never port-forward port 8766. First run: setup wizard at `/setup` (own admin login, or continue without login on a trusted LAN). Behind KirraNAS, its gatekeeper login is in front.
-
-## Quick start
+## Run standalone
 
 ```bash
-cp config.example.json config.json   # edit paths for your setup
-python3 app.py                       # http://localhost:8766/
-python3 app.py --demo                # try it with demo folders
+python3 app.py            # dashboard on the LAN (default port 8766)
+python3 app.py --demo     # try it with demo data
 ```
 
-Requires Python 3.9+ and [rclone](https://rclone.org) for network /
-remote destinations.
+Requires Python 3.9+ and [rclone](https://rclone.org) for
+network/remote destinations (local-path jobs fall back to a built-in
+copy engine with the same no-delete semantics).
 
-## Docker
+> **Security:** the app binds plain HTTP on the LAN behind its login
+> (and, in KirraNAS, behind the Gatekeeper HTTPS front door). Never
+> port-forward the plain HTTP port. Keep your real `config.json`,
+> `state.json` and `agent-tokens.json` private — they are
+> git-ignored; see `config.example.json`.
 
-```bash
-cp config.example.json config.json   # edit, add volume mounts in compose
-docker compose up -d --build         # http://localhost:8766/
-```
+## Windows
 
-## Proxmox LXC
+The Windows app/service and agent live in `windows-agent/` in this
+repository (silent background service, dashboard, EXE/MSI build kit).
+No EXE/MSI binaries are committed here.
 
-```bash
-# On the Proxmox host (creates CT 121 by default):
-bash lxc/create-proxmox-lxc.sh
-# Inside a Debian/Ubuntu container:
-bash lxc/install-in-lxc.sh
-```
+## Icon
 
-## Configuration
+`assets/icon.svg` wraps the exact icon PNG bytes
+(sha256 `0b169b6d52fe694ac5b7c36487608ac9c2b35a7e9a31cec10853e6ca45b61474`,
+the same bytes served as `/kirrabackup-icon.png` in KirraNAS and
+embedded in `dashboard.py`) as base64, because binary files cannot
+be snapshot-pushed.
 
-Jobs live in `config.json` (see `config.example.json`). Each job:
-`name`, `type` (`folder` or `immich`), `source`, `destination`,
-`mode` (`incremental`/`full`/`mirror`), `schedule`
-(`hourly`/`daily`/`weekly`/`custom`), `time` (`"02:00"`), `cron`,
-`exclude` (patterns), `bwlimit`, `transfers`, `checksum`, and for
-Immich `db_dump_cmd`. Keep your real `config.json` private — it is
-git-ignored.
+## Changelog
 
-## Restore
-
-Point the target Immich at the backed-up library files and restore the
-database dump into its Postgres, or copy a folder job's destination
-back with rclone. A guided one-tap restore in the dashboard is on the
-roadmap.
-
-## Licence
-
-MIT — see [LICENSE](LICENSE). Copyright Rasel Mahmud.
-
-## Copyright
-
-Copyright and takedown notices: see [COPYRIGHT.md](COPYRIGHT.md) — contact **KirraSyncAU@gmail.com**.
+See [CHANGELOG.md](CHANGELOG.md).
