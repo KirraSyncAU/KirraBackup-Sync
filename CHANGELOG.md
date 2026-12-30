@@ -3,12 +3,25 @@
 Concept, idea and project management — Rasel Mahmud (founder).
 Developers: Ashi and Arizrah. Copyright contact: KirraSyncAU@gmail.com.
 
+## User source labelling — 30 December 2026 (Rasel)
+
+- 👥 **Settings → 👥 Users** lists every sign-in account with a
+  **Source** badge — **KirraNAS SSO** (recorded from the Gatekeeper
+  identity header; managed in KirraNAS, password/role/access not
+  editable here), **App-only** (this app's own login, editable here
+  incl. change password with strength meter + password-health rules)
+  or **Host-PAM** (no PAM sign-in in this app, so none appear) — with
+  per-source counts and a Show-source filter; same username may
+  appear once per source. Denied local edits of SSO users and
+  app-only password changes are audit-logged (`settings.audit`).
+  `GET/POST /api/users`. Tests: tests/test_user_source.py.
+
 ## Password health — 30 December 2026 (Rasel)
 
 - Live password strength meter wherever a password is set/changed.
   In this app that is the first-run setup wizard's own-login
-  creation (`app.py`); `dashboard.py`/`engine.py` have no user/admin
-  create/reset — their password fields hold existing remote /
+  creation (`app.py`); `dashboard.py` Settings → 👥 Users change app-only
+  password also has the meter; other dashboard/engine password fields hold existing remote /
   backup-server credentials, and login/token/current-password
   fields are excluded, so no meter there.
 - As you type: Weak/Fair/Strong/Excellent bar + score checks

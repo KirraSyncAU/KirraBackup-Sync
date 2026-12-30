@@ -48,6 +48,7 @@ demo data (`python3 app.py --demo`) — no credentials or private data.*
   case-insensitive, password case-sensitive), optional TOTP
   "Confirm it's you" for privileged actions; inside KirraNAS,
   Continue with KirraNAS Gatekeeper SSO or the app's own login.
+  Settings → 👥 Users labels every account by Source — **KirraNAS SSO** (managed in KirraNAS, not editable here), **App-only** (editable here) or **Host-PAM** (none) — with counts and a filter.
 - Python standard library only — no dependencies.
 
 ## One app, three upstream engines (credited, never forked)
