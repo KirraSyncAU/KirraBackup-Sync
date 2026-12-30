@@ -11,7 +11,7 @@ WORKDIR /app
 # app.py alone crashes with ModuleNotFoundError: No module named
 # 'engine'. Keep this list in step with manifest.json drop_in.replace.
 COPY app.py engine.py dashboard.py help_images.py \
-     kirrabackup_service.py agent_tokens.py migration.py \
+     kirrabackup_service.py agent_tokens.py agent_downloads.py migration.py \
      manifest.json VERSION config.example.json \
      LICENSE COPYRIGHT.md ./
 COPY assets ./assets

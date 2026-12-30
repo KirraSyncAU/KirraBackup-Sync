@@ -76,18 +76,19 @@ empty destination (e.g. `/srv/tank/test-backup`).
    Expected: client appears, backup completes, restore works.
    Whole-disk image backup: test only on a spare PC/VM.
 
-## D. Windows agent (rclone)
+## D. Windows agent (Setup EXE / MSI only)
 
-1. KirraNAS → KirraBackup → **Windows agent**: set share name + time,
-   **Download Windows agent (.ps1)**.
-2. On a test Windows PC: right-click script → Run with PowerShell
-   (allow execution policy prompt if asked). Enter NAS credentials
-   when prompted — they are never stored in the script.
-   Expected: rclone installed (winget), versioned copy to the NAS
-   share, daily Scheduled Task "KirraBackup" created, log written.
-3. Check Task Scheduler + NAS destination files; change a file, run
-   the task manually. Expected: updated copy + previous version kept.
-4. Optional mount: with WinFsp installed, NAS share mounts as `K:`.
+1. KirraNAS → Settings → Integration (or KirraBackup →
+   Integrations → Agent download): only **Setup EXE** and **MSI**
+   buttons, each with version, size and SHA-256. No kit, portable
+   or script download anywhere.
+2. Download the Setup EXE, verify `Get-FileHash` matches the
+   SHA-256 shown, install as admin on a test Windows PC.
+   Expected: silent service + tray start, dashboard opens.
+3. Create a token in KirraNAS Integration, connect the Windows
+   app (Agent URL + token), Test connection. Expected: token
+   "last used" updates; a Dry-run job reports into KirraBackup.
+4. Repeat with the MSI on a second PC/VM if available.
 
 ## Troubleshooting
 

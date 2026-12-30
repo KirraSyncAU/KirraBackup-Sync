@@ -1,25 +1,24 @@
 #!/usr/bin/env python3
-"""KirraBackup & Sync agent download standard (Rasel, 30 Dec 2026).
+"""KirraBackup & Sync agent download -- Setup EXE + MSI only.
 
-One place that says which Windows agent files exist, their version,
-where to build/get them, and -- only when a real file has been placed
-on this server -- its size and SHA-256.
+Rasel, 30 Dec 2026: end users download ONLY the Windows Setup EXE
+or the MSI. No BuildKit, no portable ZIP/EXE, no script and no
+checksum-file download is offered in any panel or endpoint; build
+scripts stay in the repo for developers and are never linked as an
+end-user download.
 
-Honesty rule: no EXE/MSI/BuildKit binary is committed to GitHub and
-none is invented here. Until Rasel builds on Windows (BuildKit in
-``windows/windows-installer/``) or publishes a release, ``available``
-is False, ``sha256`` is None and the dashboard shows the
-BuildKit/source route (plus the existing generated .ps1 agent for a
-PC without this app) instead of a fake download. When a built file
-is copied into the download folder (``agent-downloads/`` beside this
-file, or $KIRRABACKUP_AGENT_DOWNLOAD_DIR, e.g. the Final Apps share
-mounted there), the app serves exactly that file and reports the
-hash computed from its real bytes.
+The two files are the KirraBackup & Sync 0.3.8 Final Apps builds
+(hashed on the share 30 Dec 2026). Version, size and SHA-256 below
+are shown in the panel. A file is downloadable from this server
+only when that exact file has been placed in the download folder
+(``agent-downloads/`` beside this file, or
+$KIRRABACKUP_AGENT_DOWNLOAD_DIR) AND its bytes hash to the SHA-256
+shown -- a same-named file with different bytes is refused, never
+served under the published hash. No binary is committed to GitHub.
 
-Standalone and KirraNAS-embedded use the same code: the embedded
-handler subclasses the kit service handler, so syncing this module +
-kirrabackup_service.py + dashboard.py into the KirraNAS embed gives
-the embedded app the same download panel.
+Standalone and KirraNAS-embedded use the same code: syncing this
+module + kirrabackup_service.py + dashboard.py into the KirraNAS
+embed (apps/kirrabackup) gives the embedded app the same panel.
 
 Concept, idea and project management -- Rasel Mahmud (founder).
 Developers: Ashi and Arizrah. Copyright contact: KirraSyncAU@gmail.com
@@ -30,53 +29,43 @@ from pathlib import Path
 
 APP = "KirraBackup & Sync"
 APP_VERSION = "0.3.8"
-AGENT_VERSION = "0.1.2"  # windows/ app + installer version
+AGENT_VERSION = "0.3.8"
 REPO = "https://github.com/KirraSyncAU/KirraBackup-Sync"
 ENV_DIR = "KIRRABACKUP_AGENT_DOWNLOAD_DIR"
 
 FILES = [
-    {"name": "KirraBackup-Setup-0.1.2.exe", "kind": "exe",
-     "label": "Windows agent/app installer (EXE)",
+    {"name": "KirraBackup-Setup-0.3.8.exe", "kind": "exe",
+     "label": "Setup EXE (recommended)",
      "note": "Run as admin on the Windows PC: silent background "
              "service + tray + dashboard at http://127.0.0.1:8766/. "
              "Config/state in %ProgramData%\\KirraBackup is kept on "
-             "upgrade/uninstall."},
-    {"name": "KirraBackup-0.1.2.msi", "kind": "msi",
-     "label": "Windows agent/app installer (MSI)",
-     "note": "Same app as the EXE, for managed/silent deployment."},
-    {"name": "KirraBackup-BuildKit-0.1.2.zip", "kind": "buildkit",
-     "label": "BuildKit (build the EXE/MSI yourself on Windows)",
-     "note": "Unzip whole, open windows-installer, double-click "
-             "Build-All.cmd; winget auto-installs Python 3.12, "
-             "Inno Setup 6, .NET SDK 8, WiX 5.0.2 (pinned)."},
-    {"name": "SHA256SUMS.txt", "kind": "checksums",
-     "label": "SHA-256 checksums",
-     "note": "Produced with the built files in dist\\; verify "
-             "before installing."},
+             "upgrade/uninstall.",
+     "size": 11694857,
+     "sha256": "0fd2555bc6260d263fd97a91cb60f0a1958dbc8d0a3e29664c7cbbfbe7dbedf0"},
+    {"name": "KirraBackup-0.3.8.msi", "kind": "msi",
+     "label": "MSI (managed PCs)",
+     "note": "Same app as the Setup EXE, for managed/silent deployment.",
+     "size": 9596928,
+     "sha256": "7e2c273bb2818991efe9be50fdd6010177199971bbc62e600c1765916a7a641f"},
 ]
 
 SOURCE_LINKS = [
-    {"label": "Windows app/agent guide (windows/README.md)",
-     "url": REPO + "/blob/main/windows/README.md"},
-    {"label": "Build-All.cmd (one double-click build)",
-     "url": REPO + "/blob/main/windows/windows-installer/Build-All.cmd"},
-    {"label": "Installation guide (all routes)",
-     "url": REPO + "/blob/main/docs/INSTALLATION.md"},
-    {"label": "GitHub releases",
+    {"label": "GitHub releases (Setup EXE / MSI)",
      "url": REPO + "/releases"},
+    {"label": "Installation guide",
+     "url": REPO + "/blob/main/docs/INSTALLATION.md"},
 ]
 
 STEPS = [
-    "Download the Windows EXE or MSI above when this server has the "
-    "built file, or build it from the BuildKit/source in windows/ "
-    "(no binary is committed to GitHub). For a PC without this app, "
-    "the generated .ps1 agent under Cloud & Shares -> Windows agent "
-    "still works.",
-    "Check the SHA-256 shown here (or in SHA256SUMS.txt) matches "
-    "the file you downloaded before running it.",
-    "Install as admin (EXE or MSI -- same app). Unsigned build: "
-    "SmartScreen -> More info -> Run anyway, only for a build you "
-    "made or received from your own share. The silent service "
+    "Download the Setup EXE (recommended) or the MSI above. Those "
+    "are the only Windows downloads offered -- there is no kit, "
+    "portable or script download for end users.",
+    "Check the SHA-256 shown here matches the file you downloaded "
+    "before running it (PowerShell: Get-FileHash "
+    ".\\KirraBackup-Setup-0.3.8.exe).",
+    "Install as admin (Setup EXE or MSI -- same app). Unsigned "
+    "build: SmartScreen -> More info -> Run anyway, only for a "
+    "download whose SHA-256 matches above. The silent service "
     "starts and the dashboard opens; closing the browser never "
     "stops backups.",
     "Connect it with the Agent URL + EXISTING agent token from "
@@ -102,21 +91,33 @@ def _sha256(path):
     return h.hexdigest()
 
 
+def _verified_path(spec, folder):
+    """Placed file only when its bytes match the published hash."""
+    path = folder / spec["name"]
+    if not path.is_file():
+        return None, False
+    if path.stat().st_size != spec["size"]:
+        return None, True
+    if _sha256(path) != spec["sha256"]:
+        return None, True
+    return path, False
+
+
 def manifest(base=None):
-    """Download manifest with live availability/size/hash per file."""
+    """Setup EXE + MSI manifest: version/size/SHA-256 always shown;
+    downloadable only when the exact verified file is hosted here."""
     folder = Path(base) if base else download_dir()
     files = []
     for spec in FILES:
-        path = folder / spec["name"]
-        available = path.is_file()
+        path, mismatch = _verified_path(spec, folder)
         files.append({
             **spec,
             "version": AGENT_VERSION,
-            "available": available,
-            "size": path.stat().st_size if available else None,
-            "sha256": _sha256(path) if available else None,
+            "available": path is not None,
+            "hosted_on_server": path is not None,
+            "hash_mismatch": mismatch,
             "download_url": ("/api/agent-downloads/" + spec["name"]
-                             if available else None),
+                             if path is not None else None),
         })
     return {
         "app": APP,
@@ -126,22 +127,25 @@ def manifest(base=None):
         "files": files,
         "source_links": SOURCE_LINKS,
         "steps": STEPS,
-        "note": ("No EXE/MSI binary is committed to GitHub. A file is "
-                 "only downloadable here when the real built file has "
-                 "been placed in the download folder; its SHA-256 is "
-                 "computed from that file. Otherwise use the "
-                 "BuildKit/source links."),
+        "note": ("Setup EXE and MSI only. A file is downloadable "
+                 "from this server only when the exact verified "
+                 "0.3.8 file has been placed in the download "
+                 "folder; otherwise take the same Setup EXE/MSI "
+                 "from the GitHub release. No kit, portable or "
+                 "script download is offered."),
     }
 
 
 def resolve(name, base=None):
-    """Return the Path for an allowlisted download, else None.
+    """Return the Path for an allowlisted, hash-verified download.
 
-    Only exact manifest filenames are served -- no directory
-    traversal, no arbitrary file read.
+    Only the Setup EXE and MSI names above are ever served -- no
+    directory traversal, no arbitrary file read, and a same-named
+    file whose bytes do not match the published SHA-256 is refused.
     """
-    if name not in {f["name"] for f in FILES}:
+    spec = next((f for f in FILES if f["name"] == name), None)
+    if spec is None:
         return None
     folder = Path(base) if base else download_dir()
-    path = folder / name
-    return path if path.is_file() else None
+    path, _mismatch = _verified_path(spec, folder)
+    return path

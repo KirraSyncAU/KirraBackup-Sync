@@ -110,44 +110,41 @@ then `systemctl restart kirrabackup`.
 `/etc/systemd/system/kirrabackup.service`; delete
 `/opt/kirrabackup` only if you also want config/state gone.
 
-## 4. Windows — EXE + MSI (server + agent)
+## 4. Windows — Setup EXE + MSI only (server + agent)
 
-The Windows app/service and agent live in [`../windows/`](../windows/):
-silent background service (SYSTEM task at startup, no console
-window, restart on failure), dashboard on this PC only at
-`http://127.0.0.1:8766/`, tray icon opens it, config/state in
-`%ProgramData%\KirraBackup\` (kept on upgrade/uninstall).
-**No EXE/MSI binaries are committed in this repo or in a release**
-— you build them on your own Windows desktop:
+The Windows app/service and agent: silent background service
+(SYSTEM task at startup, no console window, restart on failure),
+dashboard on this PC only at `http://127.0.0.1:8766/`, tray icon
+opens it, config/state in `%ProgramData%\KirraBackup\` (kept on
+upgrade/uninstall).
 
-1. Open `windows\windows-installer\` and double-click
-   **Build-All.cmd** (normal window, not admin). Winget
-   auto-installs Python 3.12, Inno Setup 6, .NET SDK 8 and
-   WiX 5.0.2 (pinned) if missing.
-2. It builds `KirraBackup-Setup-0.1.2.exe` **and**
-   `KirraBackup-0.1.2.msi` in `dist\` with `SHA256SUMS.txt`.
-   Optional: drop `rclone.exe` beside the kit to bundle it.
-3. Install as admin (EXE or MSI — same app): the old version is
-   stopped/removed, the silent background service installs and
+**End users download only the Setup EXE or the MSI** —
+`KirraBackup-Setup-0.3.8.exe` (recommended) or
+`KirraBackup-0.3.8.msi` — from Integrations → Agent download in
+the app (version, size and SHA-256 shown; hosted on that server
+when the exact verified file is placed in `agent-downloads/`) or
+from the GitHub release. No kit, portable or script download is
+offered; build scripts in `windows/` are developer-only and no
+EXE/MSI binary is committed in this repo.
+
+1. Download the Setup EXE (or MSI) and verify its SHA-256
+   (`Get-FileHash .\KirraBackup-Setup-0.3.8.exe` in PowerShell).
+2. Install as admin (Setup EXE or MSI — same app): the old version
+   is stopped/removed, the silent background service installs and
    starts, and the dashboard opens in your browser. Closing the
    browser never stops backups. Unsigned installers: SmartScreen →
-   More info → Run anyway, only for builds you trust.
-4. Add a job, Dry-run first, then Run now. To report to KirraNAS,
+   More info → Run anyway, only when the SHA-256 matches.
+3. Add a job, Dry-run first, then Run now. To report to KirraNAS,
    connect it as an agent with the [token panel](#connect-an-agent--standard-token-panel).
 
-**Update:** build/install the newer EXE/MSI over the top — config
+**Update:** install the newer Setup EXE/MSI over the top — config
 and state in `%ProgramData%\KirraBackup\` are kept.
 **Uninstall:** Windows Settings → Apps → KirraBackup (config/state
 kept; delete `%ProgramData%\KirraBackup\` yourself only if you
 want them gone).
 
-For a PC **without** KirraBackup & Sync installed, the dashboard's
-Cloud & Shares → Windows agent page generates the rclone `.ps1`
-agent script instead — run once as Administrator, Documents backs
-up versioned to the NAS share, and a daily Scheduled Task is
-created (optional K: drive mount):
-
-![Windows agent (.ps1) — for a PC without KirraBackup & Sync installed](screenshots/11-windows-agent.svg)
+For another Windows PC, install the same Setup EXE or MSI and
+connect it with its own token.
 
 ## 5. KirraNAS App Store (user's choice)
 

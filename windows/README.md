@@ -39,7 +39,7 @@ service, schedule and dashboard so you never hand-write commands:
 - Progress bar + current file on every run; result in Agent Actions
 - Themes: Purple (default), White, Kirra, Midnight, Ocean, saved
 - Config/state: `%ProgramData%\KirraBackup\` — kept on upgrade/uninstall
-- EXE + MSI build kit for Rasel's desktop (below)
+- **Setup EXE + MSI only** for end users (below) — no kit/portable/script download
 
 ## Honest maturity (sample)
 Local incremental/full/mirror engine and rclone command building are
@@ -49,13 +49,14 @@ wizard, VSS locked files, DPAPI credential store and dashboard login
 (localhost-only for now) are planned. Unsigned installers: SmartScreen
 → More info → Run anyway, only for builds you trust.
 
-## Build it yourself (Windows desktop)
-Unzip the BuildKit, open `windows-installer\`, double-click
-**Build-All.cmd** (normal window, not admin). Winget auto-installs
-Python 3.12, Inno Setup 6, .NET SDK 8 and WiX 5.0.2 (pinned) if
-missing, then builds `KirraBackup-Setup-0.1.2.exe` +
-`KirraBackup-0.1.2.msi` in `dist\` with `SHA256SUMS.txt`.
-Optional: drop `rclone.exe` beside the kit to bundle it.
+## Download (end users) — Setup EXE / MSI only
+
+Install from `KirraBackup-Setup-0.3.8.exe` (recommended) or
+`KirraBackup-0.3.8.msi` — Integrations → Agent download in the
+app (version, size, SHA-256 shown) or the GitHub release. Verify
+the SHA-256 before running it. No kit, portable or script
+download is offered to end users; the build scripts in
+`windows-installer/` are developer-only.
 
 Install (admin) → old version stopped/removed, silent background service installs and starts → dashboard opens in browser. Closing the browser never stops backups.
 Add a job, Dry-run first, then Run now.

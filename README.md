@@ -172,40 +172,35 @@ Docker above), not `app.py` alone. Update: re-run
 `/etc/systemd/system/kirrabackup.service`; delete
 `/opt/kirrabackup` only if you also want the config/state gone.
 
-### 4. Windows — EXE + MSI (server + agent)
+### 4. Windows — Setup EXE + MSI only (server + agent)
 
-The Windows app/service and agent live in [`windows/`](windows/) in
-this repository: silent background service (no console window),
-dashboard on this PC only at `http://127.0.0.1:8766/`, tray icon,
-config/state in `%ProgramData%\KirraBackup\` (kept on
-upgrade/uninstall). **No EXE/MSI binaries are committed here or in
-a release** — you build them on your own Windows desktop:
+Silent background service (no console window), dashboard on this
+PC only at `http://127.0.0.1:8766/`, tray icon, config/state in
+`%ProgramData%\KirraBackup\` (kept on upgrade/uninstall).
+**End users download only the Setup EXE or the MSI** —
+`KirraBackup-Setup-0.3.8.exe` (recommended) or
+`KirraBackup-0.3.8.msi` — from Integrations → Agent download
+(version, size, SHA-256 shown) or the GitHub release. No kit,
+portable or script download is offered; build scripts in
+`windows/` are developer-only and no EXE/MSI binary is committed
+in this repo.
 
-1. Open `windows\windows-installer\` and double-click
-   **Build-All.cmd** (normal window, not admin). Winget
-   auto-installs Python 3.12, Inno Setup 6, .NET SDK 8 and
-   WiX 5.0.2 (pinned) if missing.
-2. It builds `KirraBackup-Setup-0.1.2.exe` **and**
-   `KirraBackup-0.1.2.msi` in `dist\` with `SHA256SUMS.txt`.
-   Optional: drop `rclone.exe` beside the kit to bundle it.
-3. Install as admin (EXE or MSI — same app): the old version is
-   stopped/removed, the silent background service installs and
+1. Download the Setup EXE (or MSI) and verify its SHA-256
+   (`Get-FileHash .\KirraBackup-Setup-0.3.8.exe`).
+2. Install as admin (Setup EXE or MSI — same app): the old version
+   is stopped/removed, the silent background service installs and
    starts, and the dashboard opens in your browser. Closing the
    browser never stops backups. Unsigned installers: SmartScreen →
-   More info → Run anyway, only for builds you trust.
-4. Add a job, Dry-run first, then Run now.
+   More info → Run anyway, only when the SHA-256 matches.
+3. Add a job, Dry-run first, then Run now.
 
-Update: build/install the newer EXE/MSI over the top — config and
+Update: install the newer Setup EXE/MSI over the top — config and
 state in `%ProgramData%\KirraBackup\` are kept. Uninstall: Windows
 Settings → Apps → KirraBackup (config/state kept; delete
 `%ProgramData%\KirraBackup\` yourself only if you want them gone).
 
-For a PC **without** KirraBackup & Sync installed, the dashboard's
-Cloud & Shares → Windows agent page generates the rclone `.ps1`
-agent script instead — run once as Administrator, Documents backs
-up versioned to the NAS share, daily Scheduled Task created:
-
-![Windows agent (.ps1) — for a PC without KirraBackup & Sync installed](docs/screenshots/11-windows-agent.svg)
+For another Windows PC, install the same Setup EXE or MSI and
+connect it with its own token.
 
 ### 5. KirraNAS App Store (user's choice)
 
@@ -227,34 +222,34 @@ is offered as well; existing jobs and settings are kept as they are.
 
 ![First-run wizard — create the app's own admin login, or continue without one on a trusted LAN](docs/screenshots/09-first-run-wizard.svg)
 
-### Download the agent — EXE / MSI / BuildKit (agent download standard)
+### Download the agent — Setup EXE / MSI only
 
 In the app: **Integrations → Agent download** (beside the token
 panel — same standard in every Kirra app with an agent; also linked
-from Cloud & Shares → Windows agent). It lists, for Windows agent
-**v0.1.2** (app v0.3.8): `KirraBackup-Setup-0.1.2.exe`,
-`KirraBackup-0.1.2.msi`, `KirraBackup-BuildKit-0.1.2.zip` and
-`SHA256SUMS.txt`, with version, SHA-256 and install steps in one
-place (`GET /api/agent-downloads`).
+from Cloud & Shares → Windows agent). It lists **only** the
+Windows **Setup EXE** `KirraBackup-Setup-0.3.8.exe` (recommended)
+and **MSI** `KirraBackup-0.3.8.msi`, each with version, size,
+SHA-256 and install steps in one place (`GET /api/agent-downloads`).
+**No kit, portable or script download is offered to end users**;
+build scripts in `windows/` are developer-only.
 
 **No fake binaries:** no EXE/MSI is committed to GitHub. A file is
-downloadable from the app only when the real built file has been
+downloadable from the app only when that exact file has been
 placed in the server's `agent-downloads/` folder (or
 `$KIRRABACKUP_AGENT_DOWNLOAD_DIR`, e.g. your Final Apps share
-mounted there); the SHA-256 shown is then computed from that exact
-file. Until then the panel links the BuildKit/source in
-[`windows/`](windows/) and GitHub releases, and the generated .ps1
-agent remains for a PC without this app. Steps: download or build
-→ verify SHA-256 → install as admin (unsigned: SmartScreen → More
-info → Run anyway, own build only) → connect with Agent URL + the
-**existing** token → Dry-run, then Run now.
+mounted there) **and its bytes match the published size/SHA-256**;
+otherwise take the same Setup EXE/MSI from the GitHub release.
+Steps: download Setup EXE or MSI → verify SHA-256 → install as
+admin (unsigned: SmartScreen → More info → Run anyway, only when
+the hash matches) → connect with Agent URL + the **existing**
+token → Dry-run, then Run now.
 
 **KirraNAS-embedded note:** the embedded app subclasses this kit's
-service handler, so syncing `agent_downloads.py` +
+service handler and syncs `agent_downloads.py` +
 `kirrabackup_service.py` + `dashboard.py` into the KirraNAS
-`apps/kirrabackup` embed gives the embedded app the same panel and
-endpoint. That embed sync is a KirraNAS-side step (not done in this
-repo).
+`apps/kirrabackup` embed, giving the embedded app the same
+EXE/MSI-only panel and endpoint (hosted files shared with the
+KirraNAS panel via `data/agent-downloads/`).
 
 ### Connect an agent — standard token panel
 

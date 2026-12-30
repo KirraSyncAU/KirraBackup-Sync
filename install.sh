@@ -27,7 +27,7 @@ EXTRA_PKGS="rclone"
 # alone crashes with ModuleNotFoundError: No module named 'engine'.
 # Keep in step with manifest.json drop_in.replace (+ VERSION/assets).
 APP_FILES="app.py engine.py dashboard.py help_images.py
-kirrabackup_service.py agent_tokens.py migration.py
+kirrabackup_service.py agent_tokens.py agent_downloads.py migration.py
 manifest.json VERSION config.example.json LICENSE COPYRIGHT.md
 assets/icon.svg"
 # Kept across updates; never overwritten from the source tree.

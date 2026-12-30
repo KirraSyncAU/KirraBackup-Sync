@@ -3,21 +3,22 @@
 Concept, idea and project management — Rasel Mahmud (founder).
 Developers: Ashi and Arizrah. Copyright contact: KirraSyncAU@gmail.com.
 
-## Agent download standard — 30 December 2026 (Rasel)
+## Agent download — Setup EXE + MSI only — 30 December 2026 (Rasel)
 
 - ⬇ **Integrations → Agent download** (linked from Cloud & Shares →
-  Windows agent): Windows agent EXE / MSI / BuildKit (agent v0.1.2,
-  app v0.3.8) with version, SHA-256 and steps beside the token
-  panel, `GET /api/agent-downloads` + allowlisted file serving
-  (`agent_downloads.py`). No fake binaries: downloadable only when
-  the real built file is placed in `agent-downloads/` (or
-  `$KIRRABACKUP_AGENT_DOWNLOAD_DIR`); hash computed from that file,
-  otherwise BuildKit/source in `windows/` + releases links; the
-  generated .ps1 agent is unchanged. KirraNAS embed: sync
+  Windows agent): Windows **Setup EXE + MSI only**
+  (`KirraBackup-Setup-0.3.8.exe`, `KirraBackup-0.3.8.msi`) with
+  version, size, SHA-256 and steps beside the token panel,
+  `GET /api/agent-downloads` + allowlisted, hash-verified file
+  serving (`agent_downloads.py`, `X-Checksum-Sha256` header). No
+  kit, portable or script download is offered to end users; the
+  generated .ps1 agent download is removed. No fake binaries: a
+  file downloads from the app only when the exact verified file
+  is placed in `agent-downloads/` (or
+  `$KIRRABACKUP_AGENT_DOWNLOAD_DIR`), otherwise the same Setup
+  EXE/MSI comes from the GitHub release. KirraNAS embed syncs
   `agent_downloads.py` + `kirrabackup_service.py` + `dashboard.py`
-  into `apps/kirrabackup` (embedded handler subclasses the kit
-  handler) — KirraNAS-side step, not done here. Tests:
-  tests/test_agent_downloads.py.
+  into `apps/kirrabackup`. Tests: tests/test_agent_downloads.py.
 
 ## User source labelling — 30 December 2026 (Rasel)
 
