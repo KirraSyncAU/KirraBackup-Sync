@@ -3,6 +3,16 @@
 Concept, idea and project management — Rasel Mahmud (founder).
 Developers: Ashi and Arizrah. Copyright contact: KirraSyncAU@gmail.com.
 
+## Help → About standard — 30 December 2026 (Rasel)
+
+- Help → About completed: version/build, GitHub repo + KirraSyncAU org,
+  releases/updates, changelog, credit Rasel Mahmud
+  founder/concept/project management + Ashi/Arizrah developers, MIT,
+  KirraSyncAU@gmail.com, issue link, Copy system info (no
+  passwords/tokens/secrets). Small version in the header clicks to it.
+- Windows tray source added (`windows-agent/KirraBackupTray.ps1`) with
+  About + Copy system info; installer/kit must ship + auto-start it.
+
 ## Docker/LXC/installer fix — 30 December 2026
 
 - `Dockerfile`, `docker-compose.yml`, `lxc/create-proxmox-lxc.sh`,

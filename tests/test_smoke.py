@@ -86,3 +86,35 @@ class TestMigration(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestHelpAbout(unittest.TestCase):
+    """Help->About standard (Rasel, 30 Dec 2026)."""
+
+    def test_about_under_help_all_items(self):
+        import dashboard
+        h = dashboard.HTML
+        self.assertEqual(h.count('data-tab="help" data-sub="About"'), 1)
+        self.assertIn('id="help-about"', h)
+        for s in ["Version", "Build", "0.3.8", "Rasel Mahmud", "founder",
+                  "Ashi and Arizrah", "MIT", "KirraSyncAU@gmail.com",
+                  "github.com/KirraSyncAU/KirraBackup-Sync",
+                  "KirraBackup-Sync/releases", "CHANGELOG.md",
+                  "KirraBackup-Sync/issues", "Copy system info",
+                  "no passwords, tokens or secrets"]:
+            self.assertIn(s, h, s)
+
+    def test_version_click_opens_about(self):
+        import dashboard
+        self.assertIn('id="kirraVersion"', dashboard.HTML)
+        self.assertIn("showTab('help','About')", dashboard.HTML)
+
+    def test_tray_about(self):
+        tray = (ROOT / "windows-agent/KirraBackupTray.ps1").read_text()
+        for s in ["Show-About", "Copy system info", "Rasel Mahmud",
+                  "Ashi and Arizrah", "MIT", "KirraSyncAU@gmail.com",
+                  "KirraBackup-Sync/releases", "CHANGELOG.md",
+                  "KirraBackup-Sync/issues",
+                  "no passwords, tokens or secrets"]:
+            self.assertIn(s, tray, s)
+        self.assertTrue(all(ord(c) < 128 for c in tray))
